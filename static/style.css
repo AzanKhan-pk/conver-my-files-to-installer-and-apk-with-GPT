@@ -952,7 +952,14 @@ html.savevido-desktop #checkUpdatesBtn { color:var(--lime); }
 .savevido-desktop #savevidoUpdateWidget{
   display:flex;align-items:center;gap:12px;flex:0 0 auto;margin-left:8px;
 }
-.savevido-desktop #savevidoCheckUpdate{
+ .savevido-desktop #savevidoSubmittingDetails{
+   position:static;z-index:auto;border:1px solid var(--line);border-radius:0;
+   padding:11px 15px;background:transparent;color:var(--ink);
+   font:inherit;font-size:12px;font-weight:600;line-height:1.2;letter-spacing:inherit;
+   box-shadow:none;white-space:nowrap;cursor:pointer;
+ }
+ .savevido-desktop #savevidoSubmittingDetails:hover{border-color:var(--lime);color:var(--lime);background:transparent}
+ .savevido-desktop #savevidoCheckUpdate{
   position:static;z-index:auto;border:1px solid var(--line);border-radius:0;
   padding:11px 15px;background:transparent;color:var(--ink);
   font:inherit;font-size:12px;font-weight:600;line-height:1.2;letter-spacing:inherit;
@@ -1055,9 +1062,6 @@ body.registration-open{overflow:hidden}
 
 .registration-whatsapp-icon{width:19px;height:19px;display:inline-block;fill:currentColor;color:#a6e63f;flex:0 0 auto}
 
-.registration-side-trigger{display:none}
-.savevido-desktop .registration-side-trigger{display:block;position:fixed;z-index:1200;right:0;top:48%;transform:translateY(-50%);writing-mode:vertical-rl;white-space:nowrap;padding:12px 9px;border:1px solid #a6e63f;border-right:0;border-radius:10px 0 0 10px;background:#10131b;color:#d8f69c;font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
-.registration-side-trigger:hover{background:#202a1a}
 
 .registration-more{display:block;border:1px solid var(--border,#252936);border-radius:12px;padding:12px 14px;margin:12px 0 2px;color:var(--muted,#9da4b8);font-size:12px}
 .registration-privacy-title{margin:0 0 8px;color:var(--text,#f4f5fb);font-size:12px;font-weight:700}
