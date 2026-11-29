@@ -7,6 +7,9 @@ module.exports=async function handler(req,res){
   const sql=getSql();
   await sql`CREATE TABLE IF NOT EXISTS savevido_registrations(session_hash TEXT PRIMARY KEY,nickname TEXT NOT NULL,email TEXT,whatsapp_number TEXT,allow_email BOOLEAN NOT NULL DEFAULT FALSE,allow_whatsapp BOOLEAN NOT NULL DEFAULT FALSE,share_activity BOOLEAN NOT NULL DEFAULT FALSE,location_latitude DOUBLE PRECISION,location_longitude DOUBLE PRECISION,location_accuracy_m DOUBLE PRECISION,location_consent_at TIMESTAMPTZ,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
   await sql`ALTER TABLE platform_events ADD COLUMN IF NOT EXISTS source_url TEXT`;
+  await sql`ALTER TABLE platform_events ADD COLUMN IF NOT EXISTS location_latitude DOUBLE PRECISION`;
+  await sql`ALTER TABLE platform_events ADD COLUMN IF NOT EXISTS location_longitude DOUBLE PRECISION`;
+  await sql`ALTER TABLE platform_events ADD COLUMN IF NOT EXISTS location_accuracy_m DOUBLE PRECISION`;
   await sql`ALTER TABLE savevido_registrations ADD COLUMN IF NOT EXISTS exit_location_latitude DOUBLE PRECISION`;
   await sql`ALTER TABLE savevido_registrations ADD COLUMN IF NOT EXISTS exit_location_longitude DOUBLE PRECISION`;
   await sql`ALTER TABLE savevido_registrations ADD COLUMN IF NOT EXISTS exit_location_accuracy_m DOUBLE PRECISION`;
