@@ -13,7 +13,9 @@ function renderDownloadEvents(events){
   const kind=esc(String(e.event_type||"").replaceAll("_"," ")),date=esc(time(e.created_at));
   const url=e.source_url?link(e.source_url,"Open source URL"):esc(e.source_host||"Source not shared");
   const err=e.error_message?'<div style="white-space:pre-wrap;color:#ffb4a9">'+esc(e.error_code||"Error")+': '+esc(e.error_message)+'</div>':"";
-  return '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><small>'+date+'</small><br><strong>'+kind+'</strong> · '+url+err+'</div>';
+  const hasCoords=e.location_latitude!==null&&e.location_longitude!==null&&Number.isFinite(Number(e.location_latitude))&&Number.isFinite(Number(e.location_longitude));
+  const map=hasCoords?'<div>'+link("https://www.google.com/maps?q="+encodeURIComponent(e.location_latitude+","+e.location_longitude),"Open download exit location")+'</div>':"";
+  return '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><small>'+date+'</small><br><strong>'+kind+'</strong> · '+url+map+err+'</div>';
  }).join("")+'</div></details>';
 }
 function renderRegisteredUsers(users){
