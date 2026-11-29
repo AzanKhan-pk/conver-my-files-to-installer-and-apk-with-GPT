@@ -385,11 +385,28 @@ def main():
         helper_pid = int(lock_data.get("pid") or 0)
         helper_alive = False
         if helper_pid and helper_pid != os.getpid():
-            try:
-                os.kill(helper_pid, 0)
-                helper_alive = True
-            except OSError:
-                helper_alive = False
+            if sys.platform == "win32":
+                import ctypes
+                kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+                kernel32.OpenProcess.argtypes = [ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32]
+                kernel32.OpenProcess.restype = ctypes.c_void_p
+                kernel32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+                kernel32.WaitForSingleObject.restype = ctypes.c_uint32
+                kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+                handle = kernel32.OpenProcess(0x00100000, False, helper_pid)
+                if handle:
+                    helper_alive = kernel32.WaitForSingleObject(handle, 0) == 0x00000102
+                    kernel32.CloseHandle(handle)
+                else:
+                    # Access denied means the process exists but cannot be queried;
+                    # only ERROR_INVALID_PARAMETER confirms a stale PID.
+                    helper_alive = ctypes.get_last_error() != 87
+            else:
+                try:
+                    os.kill(helper_pid, 0)
+                    helper_alive = True
+                except OSError:
+                    helper_alive = False
         if helper_alive:
             QMessageBox.warning(None, "SaveVido update in progress", "SaveVido is installing an update. Please wait until the updater finishes, then open the app again.")
             sys.exit(0)
