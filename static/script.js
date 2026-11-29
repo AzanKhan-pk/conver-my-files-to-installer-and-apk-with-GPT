@@ -837,11 +837,15 @@ async function requestLocationOnce() {
         longitude: position.coords.longitude,
         location_accuracy_m: position.coords.accuracy
       };
+      try {
+        await fetch("/api/location-capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      } catch (_) {}
       sessionStorage.setItem(LOCATION_PENDING_KEY, JSON.stringify(data));
       prompt.hidden = true;
       return true;
     } catch (error) {
       sessionStorage.removeItem(LOCATION_PENDING_KEY);
+      fetch("/api/location-capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clear: true }) }).catch(() => {});
       showLocationOff();
       return false;
     } finally {
