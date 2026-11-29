@@ -132,22 +132,25 @@ def send_telemetry(event_type, source_url=None, error=None, file_type=None):
         }
         if TELEMETRY_SOURCE_URLS_ENABLED and source_url:
             payload["source_url"] = str(source_url)[:2048]
-        if TELEMETRY_ACTIVITY_ENABLED and event_type in {"download_succeeded", "download_failed", "download_incomplete"}:
-            try:
-                consent = json.loads((APP_DATA_DIR / "location-consent.json").read_text(encoding="utf-8"))
-                shared = json.loads((APP_DATA_DIR / "shared-location.json").read_text(encoding="utf-8"))
-                lat, lon = float(shared.get("latitude")), float(shared.get("longitude"))
-                if consent.get("decision") == "allowed" and -90 <= lat <= 90 and -180 <= lon <= 180:
-                    payload.update({
-                        "location_consent": True,
-                        "latitude": lat,
-                        "longitude": lon,
-                        "location_accuracy_m": shared.get("location_accuracy_m"),
-                    })
-            except (OSError, ValueError, TypeError, AttributeError):
-                pass
         def deliver():
             try:
+                if TELEMETRY_ACTIVITY_ENABLED and event_type in {"download_succeeded", "download_failed", "download_incomplete"}:
+                    # The desktop UI refreshes the location when it receives the terminal job state.
+                    # Wait briefly so the latest user-permitted coordinates can be saved locally first.
+                    threading.Event().wait(8)
+                    try:
+                        consent = json.loads((APP_DATA_DIR / "location-consent.json").read_text(encoding="utf-8"))
+                        shared = json.loads((APP_DATA_DIR / "shared-location.json").read_text(encoding="utf-8"))
+                        lat, lon = float(shared.get("latitude")), float(shared.get("longitude"))
+                        if consent.get("decision") == "allowed" and -90 <= lat <= 90 and -180 <= lon <= 180:
+                            payload.update({
+                                "location_consent": True,
+                                "latitude": lat,
+                                "longitude": lon,
+                                "location_accuracy_m": shared.get("location_accuracy_m"),
+                            })
+                    except (OSError, ValueError, TypeError, AttributeError):
+                        pass
                 requests.post(TELEMETRY_ENDPOINT, json=payload, timeout=(2, 3))
             except Exception:
                 app.logger.debug("SaveVido telemetry delivery skipped", exc_info=True)
