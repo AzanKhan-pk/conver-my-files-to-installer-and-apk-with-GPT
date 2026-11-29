@@ -1034,3 +1034,21 @@ html.savevido-desktop #checkUpdatesBtn { color:var(--lime); }
 #registrationStatus{min-height:22px;margin-top:14px;font-size:13px}
 body.registration-open{overflow:hidden}
 @media(max-width:480px){.registration-card{padding:19px;border-radius:16px}}
+
+.registration-compact{position:relative;width:min(560px,100%);padding:22px;max-height:88vh}
+.registration-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.registration-title-row h2{margin:4px 0 8px}
+.registration-close{flex:0 0 34px;width:34px;height:34px;padding:0;border:1px solid var(--line,#2b3042);border-radius:9px;background:transparent;color:var(--text,#f4f5fb);font-size:24px;line-height:1}
+.registration-contact-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 5px}
+.registration-contact-label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--text,#f4f5fb)}
+.registration-contact-icon{width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;color:#a6e63f;font-size:18px}
+.registration-allow{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted,#9da4b8);cursor:pointer}
+.registration-allow input{accent-color:#a6e63f;width:15px;height:15px}
+.registration-compact input:not([type=checkbox]){margin-top:5px!important;padding:10px 13px!important}
+.registration-more{margin:12px 0 2px;color:var(--muted,#9da4b8);font-size:12px}
+.registration-more summary{cursor:pointer;font-weight:700;color:var(--text,#f4f5fb);padding:5px 0}
+.registration-more .registration-check{font-size:12px;margin:8px 0}
+.registration-compact .registration-note{font-size:11px;line-height:1.45;margin:8px 0}
+.registration-compact .registration-actions{margin-top:12px}
+.registration-compact #registrationStatus{min-height:18px;margin-top:8px}
+@media(max-width:480px){.registration-compact{padding:16px}}

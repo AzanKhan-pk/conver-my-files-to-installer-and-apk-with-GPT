@@ -157,7 +157,7 @@
   <!-- Styles -->
   <link
     rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}?v=20261128-registration-2"
+    href="{{ url_for('static', filename='style.css') }}?v=20261129-registration-compact-1"
   >
 
   <!-- Structured Data -->
@@ -1425,23 +1425,22 @@
 
 
   <section id="registrationPrompt" role="dialog" aria-modal="true" aria-labelledby="registrationTitle" hidden>
-    <div class="registration-card">
-      <p class="eyebrow">CONTACT DETAILS · OPTIONAL</p><h2 id="registrationTitle">Enter your details</h2>
-      <p class="registration-intro">This is not proper account creation. Submitting saves your contact details in SaveVido's private database so we can send messages you allow. You can skip it.</p>
-      <div id="registrationConfirm" hidden><p>Are these details still correct?</p><button id="registrationConfirmBtn" type="button" class="solid-btn">Yes, details are correct</button> <button id="registrationEditBtn" type="button">Update details</button></div>
+    <div class="registration-card registration-compact">
+      <div class="registration-title-row"><div><p class="eyebrow">SAVEVIDO · CONTACT DETAILS</p><h2 id="registrationTitle">Submitting details</h2></div><button id="registrationCloseBtn" class="registration-close" type="button" aria-label="Close details">×</button></div>
+      <p class="registration-intro">Not an account. Your details are stored privately so we can contact you only where you allow. You can skip.</p>
+      <div id="registrationConfirm" hidden><p>Are your details still correct?</p><button id="registrationConfirmBtn" type="button" class="solid-btn">Yes, correct</button> <button id="registrationEditBtn" type="button">Update</button></div>
       <form id="registrationForm">
         <label for="registrationName">YOUR NAME</label><input id="registrationName" autocomplete="name" maxlength="80" placeholder="Enter your name">
-        <label for="registrationEmail">EMAIL</label><input id="registrationEmail" type="email" autocomplete="email" maxlength="254" placeholder="Email address (optional)">
-        <label for="registrationWhatsapp">WHATSAPP NUMBER</label><input id="registrationWhatsapp" type="tel" autocomplete="tel" maxlength="24" placeholder="+923001234567">
-        <p class="registration-note">At least one contact method (email or WhatsApp) is required to submit.</p>
-        <fieldset><legend>Allow us to send you a message about an error or update</legend>
-          <label class="registration-check"><input id="registrationEmailUpdates" type="checkbox"> Send me email messages</label>
-          <label class="registration-check"><input id="registrationWhatsappUpdates" type="checkbox"> Send me WhatsApp messages</label>
-        </fieldset>
-        <label class="registration-check registration-consent"><input id="registrationShareActivity" type="checkbox"> Share download success, errors/incomplete status, source URLs and recent app activity with our private dashboard to show active users. Optional.</label>
-        <label class="registration-check registration-consent"><input id="registrationShareLocation" type="checkbox"> Allow one-time device location access and share it with the private dashboard. Optional; never in the background.</label>
-        <p class="registration-note">Contact details and preferences are saved if you submit. Download activity/source URLs are saved only if you select that option. Location is requested once only if selected. This form does not create a login account.</p>
-        <div class="registration-actions"><button type="submit" class="solid-btn" id="registrationSubmitBtn">Submit details</button> <button type="button" id="registrationSkipBtn">Skip for now</button></div>
+        <div class="registration-contact-row"><label for="registrationEmail" class="registration-contact-label"><span class="registration-contact-icon" aria-hidden="true">✉</span> EMAIL</label><label class="registration-allow"><input id="registrationEmailUpdates" type="checkbox"><span>Allow</span></label></div>
+        <input id="registrationEmail" type="email" autocomplete="email" maxlength="254" placeholder="Email address">
+        <div class="registration-contact-row"><label for="registrationWhatsapp" class="registration-contact-label"><span class="registration-contact-icon" aria-hidden="true">◉</span> WHATSAPP</label><label class="registration-allow"><input id="registrationWhatsappUpdates" type="checkbox"><span>Allow</span></label></div>
+        <input id="registrationWhatsapp" type="tel" autocomplete="tel" maxlength="24" placeholder="+923001234567">
+        <p class="registration-note">Enter at least one contact method. Unchecked means “message not allowed,” but the detail is still saved if you submit.</p>
+        <details class="registration-more"><summary>Optional privacy settings</summary>
+          <label class="registration-check"><input id="registrationShareActivity" type="checkbox"> Share download status, errors and source URLs with the private dashboard</label>
+          <label class="registration-check"><input id="registrationShareLocation" type="checkbox"> Share one-time location (only after device permission). At app exit, the dashboard can show the last location you shared—not live/background tracking.</label>
+        </details>
+        <div class="registration-actions"><button type="submit" class="solid-btn" id="registrationSubmitBtn">Submit</button><button type="button" id="registrationSkipBtn">Skip</button></div>
       </form><p id="registrationStatus" role="status" aria-live="polite"></p>
     </div>
   </section>
