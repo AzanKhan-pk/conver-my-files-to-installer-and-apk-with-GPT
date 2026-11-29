@@ -577,6 +577,24 @@ async function controlDownload(panel, jobId, action) {
   }
 }
 
+async function refreshLocationForDownloadOutcome() {
+  if (!new URLSearchParams(window.location.search).has("desktop")) return;
+  try {
+    const consent = await fetch("/api/location-consent", { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject(new Error("Location consent unavailable")));
+    if (consent.decision !== "allowed" || !navigator.geolocation) return;
+    const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, {
+      enableHighAccuracy: false, timeout: 7000, maximumAge: 0
+    }));
+    const data = { latitude: position.coords.latitude, longitude: position.coords.longitude, location_accuracy_m: position.coords.accuracy };
+    const response = await fetch("/api/location-capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    if (!response.ok) throw new Error("Location could not be saved");
+    sessionStorage.setItem(LOCATION_PENDING_KEY, JSON.stringify(data));
+  } catch (_) {
+    sessionStorage.removeItem(LOCATION_PENDING_KEY);
+    fetch("/api/location-capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clear: true }) }).catch(() => {});
+  }
+}
+
 async function monitorDownload(jobId, panel, media) {
   while (panel.isConnected) {
     await new Promise(resolve => setTimeout(resolve, 1500));
@@ -612,8 +630,10 @@ async function monitorDownload(jobId, panel, media) {
       disableDownloadControls(panel);
       return;
     } else if (job.status === "error") {
+      await refreshLocationForDownloadOutcome();
       throw new Error(job.error || "Download failed.");
     } else if (job.status === "completed") {
+      await refreshLocationForDownloadOutcome();
       updateDownloadProgress(panel, 100, formatBytes(job.downloaded_bytes || 0), formatBytes(job.total_bytes || 0), "0 B");
       setDownloadProgressMessage(panel, "Download complete. Preparing file...");
       const isDesktopApp = new URLSearchParams(window.location.search).has("desktop");
