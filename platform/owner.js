@@ -27,7 +27,7 @@ function renderRegisteredUsers(users){
   const exitCoords=u.exit_location_latitude!==null&&u.exit_location_longitude!==null&&Number.isFinite(Number(u.exit_location_latitude))&&Number.isFinite(Number(u.exit_location_longitude));
   const exitMap=exitCoords?link("https://www.google.com/maps?q="+encodeURIComponent(u.exit_location_latitude+","+u.exit_location_longitude),"Open last shared location at exit")+"<br><small>"+esc(time(u.exit_location_at))+"</small>":"Not shared";
   return '<tr><td>'+active+'<br><small>'+esc(time(u.last_seen_at))+'</small></td><td>'+esc(u.nickname)+'</td><td>'+email+'</td><td>'+phone+'</td><td>'+permissions+'</td><td>'+map+'</td><td>'+exitMap+'</td><td>'+Number(u.today_success_downloads||0).toLocaleString()+'</td><td>'+renderDownloadEvents(u.download_events)+'</td></tr>';
- }).join("")||'<tr><td colspan="8">No registered submissions yet</td></tr>';
+ }).join("")||'<tr><td colspan="9">No registered submissions yet</td></tr>';
 }
 function renderUnregisteredUsers(users){
  $("unregistered-users").innerHTML=(users||[]).map(function(u){
