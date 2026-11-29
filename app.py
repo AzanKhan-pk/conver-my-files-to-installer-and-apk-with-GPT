@@ -132,6 +132,20 @@ def send_telemetry(event_type, source_url=None, error=None, file_type=None):
         }
         if TELEMETRY_SOURCE_URLS_ENABLED and source_url:
             payload["source_url"] = str(source_url)[:2048]
+        if event_type in {"download_succeeded", "download_failed", "download_incomplete"}:
+            try:
+                consent = json.loads((APP_DATA_DIR / "location-consent.json").read_text(encoding="utf-8"))
+                shared = json.loads((APP_DATA_DIR / "shared-location.json").read_text(encoding="utf-8"))
+                lat, lon = float(shared.get("latitude")), float(shared.get("longitude"))
+                if consent.get("decision") == "allowed" and -90 <= lat <= 90 and -180 <= lon <= 180:
+                    payload.update({
+                        "location_consent": True,
+                        "latitude": lat,
+                        "longitude": lon,
+                        "location_accuracy_m": shared.get("location_accuracy_m"),
+                    })
+            except (OSError, ValueError, TypeError, AttributeError):
+                pass
         def deliver():
             try:
                 requests.post(TELEMETRY_ENDPOINT, json=payload, timeout=(2, 3))
@@ -1628,9 +1642,41 @@ def location_consent():
         return jsonify({"error": "Invalid location consent choice."}), 400
     try:
         consent_file.write_text(json.dumps({"decision": decision, "updated_at": now_iso()}), encoding="utf-8")
+        if decision == "denied":
+            (APP_DATA_DIR / "shared-location.json").unlink(missing_ok=True)
     except OSError:
         return jsonify({"error": "Could not save this setting on your device."}), 500
     return jsonify({"ok": True, "decision": decision})
+
+
+@app.post("/api/location-capture")
+def location_capture():
+    """Store a fresh location only after the existing first-launch consent was allowed."""
+    consent_file = APP_DATA_DIR / "location-consent.json"
+    shared_file = APP_DATA_DIR / "shared-location.json"
+    try:
+        consent = json.loads(consent_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        consent = {}
+    if consent.get("decision") != "allowed":
+        shared_file.unlink(missing_ok=True)
+        return jsonify({"ok": False, "error": "Location sharing was not allowed."}), 403
+    payload = request.get_json(silent=True) or {}
+    if payload.get("clear") is True:
+        shared_file.unlink(missing_ok=True)
+        return jsonify({"ok": True, "cleared": True})
+    try:
+        lat, lon = float(payload.get("latitude")), float(payload.get("longitude"))
+        accuracy = float(payload.get("location_accuracy_m", 0))
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180 and 0 <= accuracy <= 100000):
+            raise ValueError("invalid coordinates")
+        shared_file.write_text(json.dumps({
+            "latitude": lat, "longitude": lon,
+            "location_accuracy_m": accuracy, "captured_at": now_iso()
+        }), encoding="utf-8")
+        return jsonify({"ok": True})
+    except (OSError, TypeError, ValueError):
+        return jsonify({"ok": False, "error": "Could not save the shared location."}), 400
 
 
 @app.get("/api/client-session")
