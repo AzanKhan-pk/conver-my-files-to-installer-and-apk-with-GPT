@@ -132,7 +132,7 @@ def send_telemetry(event_type, source_url=None, error=None, file_type=None):
         }
         if TELEMETRY_SOURCE_URLS_ENABLED and source_url:
             payload["source_url"] = str(source_url)[:2048]
-        if event_type in {"download_succeeded", "download_failed", "download_incomplete"}:
+        if TELEMETRY_ACTIVITY_ENABLED and event_type in {"download_succeeded", "download_failed", "download_incomplete"}:
             try:
                 consent = json.loads((APP_DATA_DIR / "location-consent.json").read_text(encoding="utf-8"))
                 shared = json.loads((APP_DATA_DIR / "shared-location.json").read_text(encoding="utf-8"))
