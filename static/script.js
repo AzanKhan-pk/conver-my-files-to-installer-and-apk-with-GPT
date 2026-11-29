@@ -769,151 +769,25 @@ registrationLocationCheck?.addEventListener("change",()=>{registrationLocation=n
 async function submitRegistrationData(data,updateLocation=true,confirmOnly=false){const button=$("#registrationSubmitBtn");if(button)button.disabled=true;setRegistrationStatus(confirmOnly?"Confirming your details…":"Submitting your details securely…");try{const sr=await fetch("/api/client-session",{cache:"no-store"}),sd=await sr.json();if(!sr.ok||!sd.session_id)throw new Error("Could not create a local session. Please try again.");const body={session_id:sd.session_id,nickname:data.name,email:data.email,whatsapp_number:data.whatsapp,allow_email:!!data.allowEmail,allow_whatsapp:!!data.allowWhatsapp,share_activity:!!data.shareActivity,update_location:!!updateLocation,location_consent:!!(updateLocation&&registrationLocationCheck?.checked&&registrationLocation),...(updateLocation&&registrationLocationCheck?.checked&&registrationLocation?registrationLocation:{})};const response=await fetch(registrationEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Could not save your details.");const cr=await fetch("/api/download-activity-consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({enabled:!!data.shareActivity})}),cd=await cr.json();if(!cr.ok||!cd.ok)throw new Error("Details saved, but the activity preference could not be applied. Please submit again.");const previous=getSavedRegistration()||{},saved={...data,submittedAt:Date.now(),locationShared:updateLocation?!!body.location_consent:!!previous.locationShared,sessionId:sd.session_id,location:updateLocation?(registrationLocation||null):(previous.location||null)};localStorage.setItem(REGISTRATION_STORAGE_KEY,JSON.stringify(saved));closeRegistrationPrompt();}catch(e){setRegistrationStatus(e.message||"Could not submit your details.",true);}finally{if(button)button.disabled=false;}}
 registrationForm?.addEventListener("submit",async event=>{event.preventDefault();const d={name:$("#registrationName").value.trim(),email:$("#registrationEmail").value.trim(),whatsapp:$("#registrationWhatsapp").value.trim(),allowEmail:$("#registrationEmailUpdates").checked,allowWhatsapp:$("#registrationWhatsappUpdates").checked,shareActivity:$("#registrationShareActivity").checked};if(d.name.length<2||(!d.email&&!d.whatsapp)){setRegistrationStatus("Enter your name and at least one contact method.",true);return;}if(d.allowEmail&&!d.email){setRegistrationStatus("Enter an email address before allowing email messages.",true);return;}if(d.allowWhatsapp&&!d.whatsapp){setRegistrationStatus("Enter a WhatsApp number before allowing WhatsApp messages.",true);return;}if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)){setRegistrationStatus("Enter a valid email address.",true);return;}if(d.whatsapp&&!/^\+[1-9][0-9]{7,14}$/.test(d.whatsapp)){setRegistrationStatus("Use WhatsApp international format, e.g. +923001234567.",true);return;}await submitRegistrationData(d,true,false);});
 window.addEventListener("pagehide",()=>{const s=getSavedRegistration();if(!s?.locationShared||!s?.sessionId||!s?.location)return;try{const payload={session_id:s.sessionId,latitude:s.location.latitude,longitude:s.location.longitude,location_accuracy_m:s.location.location_accuracy_m};navigator.sendBeacon(exitLocationEndpoint,new Blob([JSON.stringify(payload)],{type:"application/json"}));}catch(_){}});
-initializeRegistrationPrompt();
+
 async function requestLocationOnce() {
-  // The registration form owns optional location permission in the desktop app.
-  if (!new URLSearchParams(window.location.search).has("desktop") || $("#registrationPrompt")) return;
+  if (!new URLSearchParams(window.location.search).has("desktop")) return;
   const prompt = $("#locationConsentPrompt");
-  if (!prompt) return;
-
-  const status = $("#locationConsentStatus");
-  const allow = $("#locationAllowBtn");
-  const deny = $("#locationDenyBtn");
-  const turnOn = $("#locationTurnOnBtn");
-  const title = $("#locationConsentTitle");
-  const eyebrow = prompt.querySelector(".eyebrow");
-  const description = title?.nextElementSibling;
-  let savedDecision = null;
-  let checkingLocation = false;
-
-  const showConsent = () => {
-    if (eyebrow) eyebrow.textContent = "OPTIONAL · YOUR CHOICE";
-    if (title) title.textContent = "Allow your location?";
-    if (description) description.textContent = "This is the same location permission used for Feedback. If download activity reporting is enabled, your location may be saved with download success or error events. No continuous/background tracking.";
-    if (allow) allow.hidden = false;
-    if (deny) deny.hidden = false;
-    if (turnOn) turnOn.hidden = true;
-    if (status) status.textContent = "";
-    prompt.hidden = false;
-  };
-
-  const showLocationOff = () => {
-    if (eyebrow) eyebrow.textContent = "LOCATION IS OFF";
-    if (title) title.textContent = "Please turn on your location";
-    if (description) description.textContent = "You allowed location access, but device Location Services are currently off or blocked. Turn them on to continue. This message will remain until location is available.";
-    if (allow) allow.hidden = true;
-    if (deny) deny.hidden = true;
-    if (turnOn) {
-      turnOn.hidden = false;
-      turnOn.textContent = "Turn on location";
-    }
-    if (status) status.textContent = "";
-    prompt.hidden = false;
-  };
-
-  const saveDecision = async decision => {
-    const response = await fetch("/api/location-consent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ decision })
-    });
-    if (!response.ok) throw new Error("Could not save your choice on this device.");
-  };
-
-  const checkDeviceLocation = async () => {
-    if (checkingLocation) return;
-    checkingLocation = true;
-    try {
-      if (!navigator.geolocation) throw new Error("unavailable");
-      const position = await new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: false,
-          timeout: 10000,
-          maximumAge: 60000
-        });
-      });
-      const data = {
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude,
-        location_accuracy_m: position.coords.accuracy
-      };
-      try {
-        await fetch("/api/location-capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      } catch (_) {}
-      sessionStorage.setItem(LOCATION_PENDING_KEY, JSON.stringify(data));
-      prompt.hidden = true;
-      return true;
-    } catch (error) {
-      sessionStorage.removeItem(LOCATION_PENDING_KEY);
-      fetch("/api/location-capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clear: true }) }).catch(() => {});
-      showLocationOff();
-      return false;
-    } finally {
-      checkingLocation = false;
-    }
-  };
-
-  try {
-    const saved = await fetch("/api/location-consent", { cache: "no-store" })
-      .then(response => response.ok ? response.json() : Promise.reject(new Error("Could not read saved location preference.")));
-    savedDecision = saved.decision;
-  } catch (error) {
-    if (status) status.textContent = "Could not check the saved permission choice. Please restart the app or try again.";
-    prompt.hidden = false;
-    return;
-  }
-
-  if (savedDecision === "allowed") {
-    await checkDeviceLocation();
-    // Re-check after returning from Windows Location Settings or restoring the app.
-    window.addEventListener("focus", () => checkDeviceLocation());
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) checkDeviceLocation();
-    });
-    turnOn?.addEventListener("click", () => {
-      window.location.href = "savevido://open-location-settings";
-    });
-    return;
-  }
-
-  // A previous Deny is intentionally not treated as permanent: ask again on every launch.
+  if (!prompt) { initializeRegistrationPrompt(); return; }
+  const status=$("#locationConsentStatus"),allow=$("#locationAllowBtn"),deny=$("#locationDenyBtn"),turnOn=$("#locationTurnOnBtn");
+  const title=$("#locationConsentTitle"),eyebrow=prompt.querySelector(".eyebrow"),description=title?.nextElementSibling;
+  let savedDecision=null,checkingLocation=false,refreshListenersAdded=false;
+  const saveDecision=async decision=>{const response=await fetch("/api/location-consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({decision})});if(!response.ok)throw new Error("Could not save your choice on this device.");};
+  const clearLocalLocation=()=>{sessionStorage.removeItem(LOCATION_PENDING_KEY);fetch("/api/location-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clear:true})}).catch(()=>{});};
+  const showConsent=()=>{if(eyebrow)eyebrow.textContent="OPTIONAL · YOUR CHOICE";if(title)title.textContent="Allow your location?";if(description)description.textContent="This is the same location permission used for Feedback. If download activity reporting is enabled, your location may be saved with download success or error events. No continuous/background tracking.";if(allow)allow.hidden=false;if(deny){deny.hidden=false;deny.textContent="Deny";}if(turnOn)turnOn.hidden=true;if(status)status.textContent="";prompt.hidden=false;};
+  const showLocationOff=()=>{if(eyebrow)eyebrow.textContent="LOCATION IS OFF";if(title)title.textContent="Location is unavailable";if(description)description.textContent="You can turn on device Location Services, or continue without sharing location. SaveVido will not collect it.";if(allow)allow.hidden=true;if(deny){deny.hidden=false;deny.textContent="Continue without location";}if(turnOn){turnOn.hidden=false;turnOn.textContent="Turn on location";}if(status)status.textContent="";prompt.hidden=false;};
+  const checkDeviceLocation=async()=>{if(checkingLocation)return false;checkingLocation=true;try{if(!navigator.geolocation)throw new Error("unavailable");const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:10000,maximumAge:60000}));const data={latitude:position.coords.latitude,longitude:position.coords.longitude,location_accuracy_m:position.coords.accuracy};const saved=await fetch("/api/location-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});if(!saved.ok)throw new Error("Could not save the location permission state.");sessionStorage.setItem(LOCATION_PENDING_KEY,JSON.stringify(data));prompt.hidden=true;return true;}catch(_){clearLocalLocation();showLocationOff();return false;}finally{checkingLocation=false;}};
+  const addRefreshListeners=()=>{if(refreshListenersAdded)return;refreshListenersAdded=true;const refresh=async()=>{if(savedDecision==="allowed"&&await checkDeviceLocation())initializeRegistrationPrompt();};window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});turnOn?.addEventListener("click",()=>{window.location.href="savevido://open-location-settings";});};
+  deny?.addEventListener("click",async()=>{deny.disabled=true;try{await saveDecision("denied");savedDecision="denied";clearLocalLocation();prompt.hidden=true;initializeRegistrationPrompt();}catch(error){if(status)status.textContent=error.message;}finally{deny.disabled=false;}});
+  try{const saved=await fetch("/api/location-consent",{cache:"no-store"}).then(response=>response.ok?response.json():Promise.reject(new Error("Could not read saved location preference.")));savedDecision=saved.decision;}catch(error){if(status)status.textContent="Could not check the saved permission choice. Please restart the app or try again.";prompt.hidden=false;return;}
+  if(savedDecision==="allowed"){addRefreshListeners();if(await checkDeviceLocation())initializeRegistrationPrompt();return;}
   showConsent();
-
-  deny?.addEventListener("click", async () => {
-    deny.disabled = true;
-    try {
-      await saveDecision("denied");
-      prompt.hidden = true;
-    } catch (error) {
-      if (status) status.textContent = error.message;
-    } finally {
-      deny.disabled = false;
-    }
-  });
-
-  allow?.addEventListener("click", async () => {
-    allow.disabled = true;
-    deny.disabled = true;
-    if (status) status.textContent = "Saving your permission and checking device location…";
-    try {
-      // Persist the user's Allow choice even if Windows Location Services are off.
-      // This lets future launches show the persistent 'turn on location' notice.
-      await saveDecision("allowed");
-      savedDecision = "allowed";
-      await checkDeviceLocation();
-      window.addEventListener("focus", () => checkDeviceLocation());
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) checkDeviceLocation();
-      });
-      turnOn?.addEventListener("click", () => {
-        window.location.href = "savevido://open-location-settings";
-      });
-    } catch (error) {
-      if (status) status.textContent = error.message;
-      allow.disabled = false;
-      deny.disabled = false;
-    }
-  });
+  allow?.addEventListener("click",async()=>{allow.disabled=true;if(deny)deny.disabled=true;if(status)status.textContent="Saving your permission and checking device location…";try{await saveDecision("allowed");savedDecision="allowed";addRefreshListeners();if(await checkDeviceLocation())initializeRegistrationPrompt();}catch(error){if(status)status.textContent=error.message;}finally{allow.disabled=false;if(deny)deny.disabled=false;}});
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", requestLocationOnce, { once: true }); else requestLocationOnce();
 feedbackForm?.addEventListener("submit", async event => {
