@@ -353,6 +353,12 @@ class SaveVidoWindow(QMainWindow):
             subprocess.Popen([str(exe)], cwd=str(APP_ROOT), close_fds=True)
         self.qt_app.quit()
 
+    def open_registration(self):
+        self.show()
+        self.raise_()
+        self.activateWindow()
+        self.browser.page().runJavaScript("window.openSaveVidoRegistration && window.openSaveVidoRegistration()")
+
     def closeEvent(self, event):
         if self.update_ready_to_apply:
             event.accept()
@@ -407,11 +413,13 @@ def main():
         open_action.triggered.connect(lambda: (window.show(), window.raise_(), window.activateWindow()))
         check_action = QAction("Check for updates", qt_app)
         check_action.triggered.connect(window.check_updates)
+        details_action = QAction("Submitting details", qt_app)
+        details_action.triggered.connect(window.open_registration)
         folder_action = QAction("Open downloads folder", qt_app)
         folder_action.triggered.connect(open_downloads_folder)
         exit_action = QAction("Exit SaveVido", qt_app)
         exit_action.triggered.connect(qt_app.quit)
-        menu.addAction(open_action); menu.addAction(check_action); menu.addAction(folder_action)
+        menu.addAction(open_action); menu.addAction(details_action); menu.addAction(check_action); menu.addAction(folder_action)
         menu.addSeparator(); menu.addAction(exit_action)
         tray.setContextMenu(menu)
         tray.activated.connect(lambda reason: (window.show(), window.raise_(), window.activateWindow()) if reason == QSystemTrayIcon.ActivationReason.Trigger else None)
