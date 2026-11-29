@@ -1052,3 +1052,5 @@ body.registration-open{overflow:hidden}
 .registration-compact .registration-actions{margin-top:12px}
 .registration-compact #registrationStatus{min-height:18px;margin-top:8px}
 @media(max-width:480px){.registration-compact{padding:16px}}
+
+.registration-whatsapp-icon{width:19px;height:19px;display:inline-block;fill:currentColor;color:#a6e63f;flex:0 0 auto}

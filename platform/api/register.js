@@ -24,6 +24,10 @@ module.exports=async function handler(req,res){
   if(loc&&(lat===null||lon===null||lat< -90||lat>90||lon< -180||lon>180))return send(res,400,{error:"Location was selected but is not available. Submit without location or allow it again."});
   const hash=createHash("sha256").update(sid).digest("hex"),sql=getSql();
   await sql`CREATE TABLE IF NOT EXISTS savevido_registrations(session_hash TEXT PRIMARY KEY,nickname TEXT NOT NULL,email TEXT,whatsapp_number TEXT,allow_email BOOLEAN NOT NULL DEFAULT FALSE,allow_whatsapp BOOLEAN NOT NULL DEFAULT FALSE,share_activity BOOLEAN NOT NULL DEFAULT FALSE,location_latitude DOUBLE PRECISION,location_longitude DOUBLE PRECISION,location_accuracy_m DOUBLE PRECISION,location_consent_at TIMESTAMPTZ,created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+  await sql`ALTER TABLE savevido_registrations ADD COLUMN IF NOT EXISTS exit_location_latitude DOUBLE PRECISION`;
+  await sql`ALTER TABLE savevido_registrations ADD COLUMN IF NOT EXISTS exit_location_longitude DOUBLE PRECISION`;
+  await sql`ALTER TABLE savevido_registrations ADD COLUMN IF NOT EXISTS exit_location_accuracy_m DOUBLE PRECISION`;
+  await sql`ALTER TABLE savevido_registrations ADD COLUMN IF NOT EXISTS exit_location_at TIMESTAMPTZ`;
   await sql`INSERT INTO savevido_registrations(session_hash,nickname,email,whatsapp_number,allow_email,allow_whatsapp,share_activity,location_latitude,location_longitude,location_accuracy_m,location_consent_at)
    VALUES(${hash},${nickname},${email||null},${phone||null},${allowEmail},${allowWhatsapp},${shareActivity},${lat},${lon},${accuracy},${loc?new Date().toISOString():null})
    ON CONFLICT(session_hash) DO UPDATE SET nickname=EXCLUDED.nickname,email=EXCLUDED.email,whatsapp_number=EXCLUDED.whatsapp_number,allow_email=EXCLUDED.allow_email,allow_whatsapp=EXCLUDED.allow_whatsapp,share_activity=EXCLUDED.share_activity,
