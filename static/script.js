@@ -789,7 +789,7 @@ async function requestLocationOnce() {
   const showConsent = () => {
     if (eyebrow) eyebrow.textContent = "OPTIONAL · YOUR CHOICE";
     if (title) title.textContent = "Allow your location?";
-    if (description) description.textContent = "Sharing your approximate current location is optional and can help troubleshoot a problem. It is attached only if you later submit feedback.";
+    if (description) description.textContent = "This is the same location permission used for Feedback. If download activity reporting is enabled, your location may be saved with download success or error events. No continuous/background tracking.";
     if (allow) allow.hidden = false;
     if (deny) deny.hidden = false;
     if (turnOn) turnOn.hidden = true;
