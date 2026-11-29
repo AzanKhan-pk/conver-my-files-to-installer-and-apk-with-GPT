@@ -377,6 +377,31 @@ def open_downloads_folder():
 def main():
     qt_app = QApplication(sys.argv)
     qt_app.setApplicationName("SaveVido")
+    # The updater owns this lock while patching the installation. Refuse a
+    # second launch during that short window; remove it if the helper crashed.
+    update_lock = Path(savevido_app.APP_DATA_DIR) / "update-lock.json"
+    try:
+        lock_data = json.loads(update_lock.read_text(encoding="utf-8"))
+        helper_pid = int(lock_data.get("pid") or 0)
+        helper_alive = False
+        if helper_pid and helper_pid != os.getpid():
+            try:
+                os.kill(helper_pid, 0)
+                helper_alive = True
+            except OSError:
+                helper_alive = False
+        if helper_alive:
+            QMessageBox.warning(None, "SaveVido update in progress", "SaveVido is installing an update. Please wait until the updater finishes, then open the app again.")
+            sys.exit(0)
+        update_lock.unlink(missing_ok=True)
+    except FileNotFoundError:
+        pass
+    except Exception:
+        # A malformed/stale lock must not permanently prevent app launch.
+        try:
+            update_lock.unlink(missing_ok=True)
+        except OSError:
+            pass
     qt_app.setQuitOnLastWindowClosed(False)
     if ICON_PATH.is_file(): qt_app.setWindowIcon(QIcon(str(ICON_PATH)))
     # Ask once. The default choice is Decline; the owner token is never present here.

@@ -69,7 +69,7 @@ def safe_target(root: Path, name: str) -> Path:
     return target
 
 
-def replace_with_retry(source: Path, target: Path, timeout: int = 120) -> None:
+def replace_with_retry(source: Path, target: Path, timeout: int = 600) -> None:
     """Replace an installed file safely, retrying temporary Windows file locks."""
     target.parent.mkdir(parents=True, exist_ok=True)
     pending = target.with_name(f".{target.name}.savevido-update.tmp")
@@ -88,7 +88,7 @@ def replace_with_retry(source: Path, target: Path, timeout: int = 120) -> None:
             time.sleep(1)
 
 
-def delete_with_retry(target: Path, timeout: int = 120) -> None:
+def delete_with_retry(target: Path, timeout: int = 600) -> None:
     """Delete an obsolete installed file after transient Windows locks clear."""
     deadline = time.monotonic() + timeout
     while True:
@@ -166,6 +166,49 @@ def wait_for_parent(pid: int) -> None:
         time.sleep(2)
 
 
+
+def running_savevido_pids() -> list[int]:
+    """Return PIDs of all SaveVido.exe instances, including duplicate launches."""
+    if sys.platform != "win32":
+        return []
+    try:
+        result = subprocess.run(
+            ["tasklist", "/FI", "IMAGENAME eq SaveVido.exe", "/FO", "CSV", "/NH"],
+            capture_output=True, text=True, timeout=15, check=False,
+        )
+        import csv
+        import io
+        pids = []
+        for row in csv.reader(io.StringIO(result.stdout or "")):
+            if len(row) >= 2 and row[0].strip().lower() == "savevido.exe":
+                try:
+                    pids.append(int(row[1].replace(",", "").strip()))
+                except ValueError:
+                    continue
+        return pids
+    except Exception as exc:
+        raise RuntimeError(f"Could not check for other SaveVido instances: {exc}") from exc
+
+
+def wait_for_other_instances(timeout: int = 45) -> None:
+    """Refuse to patch files while any other SaveVido.exe process remains."""
+    if sys.platform != "win32":
+        return
+    deadline = time.monotonic() + timeout
+    while True:
+        pids = [pid for pid in running_savevido_pids() if pid != os.getpid()]
+        if not pids:
+            return
+        for pid in pids:
+            request_parent_close(pid)
+        if time.monotonic() >= deadline:
+            raise TimeoutError(
+                "Another SaveVido instance is still running. Exit every SaveVido window "
+                "and the system-tray app, then click Install update again. No update files were changed."
+            )
+        time.sleep(1)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest-urls", nargs="+", required=True)
@@ -186,6 +229,8 @@ def main() -> int:
     deleted: set[str] = set()
     backups: dict[Path, Path | None] = {}
     version = ""
+    lock_path = Path(args.status_file).with_name("update-lock.json") if args.status_file else root / ".savevido-update-lock.json"
+    lock_owned = False
 
     def write_status(status: str, message: str = "", percent: int = 0) -> bool:
         if not args.status_file:
@@ -283,7 +328,14 @@ def main() -> int:
             write_status("downloading", f"Downloaded and verified package {patch_index + 1}/{len(manifest_chain)}", int((patch_index + 1) * 80 / len(manifest_chain)))
 
         write_status("ready", "Update verified. Closing SaveVido to apply the update...", 90)
+        # Prevent a second launch from reopening files while the patch is being applied.
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        lock_tmp = lock_path.with_name(lock_path.name + ".tmp")
+        lock_tmp.write_text(json.dumps({"pid": os.getpid(), "started_at": time.time(), "root": str(root)}), encoding="utf-8")
+        os.replace(lock_tmp, lock_path)
+        lock_owned = True
         wait_for_parent(args.wait_pid)
+        wait_for_other_instances()
 
         # The parent process has exited. Do not use an append-open probe on the
         # EXE: Windows security scanners can temporarily deny that probe even
@@ -335,7 +387,9 @@ def main() -> int:
                 raise RuntimeError("Update failed and rollback needs attention: " + "; ".join(rollback_errors))
             raise
 
-        if not write_status("installed", "Update completed and all installed files were verified. Open SaveVido again to use the new version.", 100):
+        lock_path.unlink(missing_ok=True)
+        lock_owned = False
+        if not write_status("installed", "Update completed and all installed files were verified. SaveVido is restarting.", 100):
             raise RuntimeError("Update was applied, but the success status could not be saved.")
         # Relaunch only after every updated file has passed SHA-256 verification.
         if exe.is_file():
@@ -346,10 +400,16 @@ def main() -> int:
         return 0
 
     except Exception as exc:
-        write_status("failed", str(exc), 0)
+        if lock_owned:
+            try:
+                lock_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        recovery_note = f"\\n\\nRecovery/staging files were retained at: {temp}"
+        write_status("failed", f"{exc}{recovery_note}", 0)
         try:
             import ctypes
-            ctypes.windll.user32.MessageBoxW(0, f"SaveVido update could not be installed. Previous files were preserved.\\n\\n{exc}", "SaveVido Updater", 0x10)
+            ctypes.windll.user32.MessageBoxW(0, f"SaveVido update could not be completed.\\n\\n{exc}{recovery_note}", "SaveVido Updater", 0x10)
         except Exception:
             print(f"SaveVido update failed: {exc}", file=sys.stderr)
         return 1
