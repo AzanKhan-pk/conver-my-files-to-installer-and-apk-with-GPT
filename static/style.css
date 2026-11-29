@@ -1054,3 +1054,7 @@ body.registration-open{overflow:hidden}
 @media(max-width:480px){.registration-compact{padding:16px}}
 
 .registration-whatsapp-icon{width:19px;height:19px;display:inline-block;fill:currentColor;color:#a6e63f;flex:0 0 auto}
+
+.registration-side-trigger{display:none}
+.savevido-desktop .registration-side-trigger{display:block;position:fixed;z-index:1200;right:0;top:48%;transform:translateY(-50%);writing-mode:vertical-rl;white-space:nowrap;padding:12px 9px;border:1px solid #a6e63f;border-right:0;border-radius:10px 0 0 10px;background:#10131b;color:#d8f69c;font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
+.registration-side-trigger:hover{background:#202a1a}
