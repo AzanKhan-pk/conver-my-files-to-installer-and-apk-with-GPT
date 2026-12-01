@@ -29,7 +29,7 @@ function renderRegisteredUsers(users){
   const coords=u.location_latitude!==null&&u.location_longitude!==null&&Number.isFinite(Number(u.location_latitude))&&Number.isFinite(Number(u.location_longitude));
   const map=coords?link("https://www.google.com/maps?q="+encodeURIComponent(u.location_latitude+","+u.location_longitude),"Open shared location"):"Not shared";
   const exitCoords=u.exit_location_latitude!==null&&u.exit_location_longitude!==null&&Number.isFinite(Number(u.exit_location_latitude))&&Number.isFinite(Number(u.exit_location_longitude));
-  const exitMap=exitCoords?link("https://www.google.com/maps?q="+encodeURIComponent(u.exit_location_latitude+","+u.exit_location_longitude),"Open last shared location at exit")+"<br><small>"+esc(time(u.exit_location_at))+"</small>":"Not shared";
+  const exitMap=exitCoords?link("https://www.google.com/maps?q="+encodeURIComponent(u.exit_location_latitude+","+u.exit_location_longitude),"Open last location at app exit")+"<br><small>Captured "+esc(time(u.exit_location_captured_at||u.exit_location_at))+"</small>":"Not shared";
   return '<tr><td>'+active+'<br><small>'+esc(time(u.last_seen_at))+'</small></td><td>'+esc(u.nickname)+'</td><td>'+email+'</td><td>'+phone+'</td><td>'+permissions+'</td><td>'+map+'</td><td>'+exitMap+'</td><td>'+Number(u.today_success_downloads||0).toLocaleString()+'</td><td>'+renderDownloadEvents(u.download_events)+'</td></tr>';
  }).join("")||'<tr><td colspan="9">No registered submissions yet</td></tr>';
 }
@@ -37,7 +37,8 @@ function renderUnregisteredUsers(users){
  $("unregistered-users").innerHTML=(users||[]).map(function(u){
   const active=u.active_now?'<strong style="color:var(--lime)">Active now</strong>':'<span class="muted">Inactive</span>';
   const location=[u.city,u.country_code].filter(Boolean).join(", ");
-  const map=location?link("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(location),"Open approximate map"):"Not available";
+  const exitCoords=u.exit_location_latitude!==null&&u.exit_location_longitude!==null&&Number.isFinite(Number(u.exit_location_latitude))&&Number.isFinite(Number(u.exit_location_longitude));
+  const map=exitCoords?link("https://www.google.com/maps?q="+encodeURIComponent(u.exit_location_latitude+","+u.exit_location_longitude),"Open last location at app exit")+"<br><small>Captured "+esc(time(u.exit_location_captured_at||u.exit_location_at))+"</small>":(location?link("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(location),"Open approximate map"):"Not available");
   return '<tr><td>'+active+'<br><small>'+esc(time(u.last_seen_at))+'</small></td><td>Anonymous · '+esc(u.session_label)+'</td><td>'+map+'</td><td>'+Number(u.today_success_downloads||0).toLocaleString()+'</td><td>'+renderDownloadEvents(u.download_events)+'</td></tr>';
  }).join("")||'<tr><td colspan="5">No anonymous sessions yet</td></tr>';
 }
