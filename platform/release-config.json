@@ -24,11 +24,11 @@
     },
     "android": {
       "version": "1.0.300",
-      "status": "Test APK v1.0.300 built and signature-verified; install and full feature testing on a physical Android device is still recommended.",
+      "status": "Android WebView test APK v1.0.300; signature verified. Physical-device testing of all download workflows is still needed.",
       "download_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/android-v1.0.300/SaveVido-Android-1.0.300.apk",
       "minimum_os": "Android 6.0+",
       "release_page_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/tag/android-v1.0.300",
-      "sha256": "f3c5c2f3b6428847d617fcfea60284d51d29039c61867f1e0d4d2a703698c852"
+      "sha256": "d8fae87e95a95c43be119c9a23be8d447e4a96853f75164dd29014b6aede1f11"
     },
     "microsoft_store": {
       "version": null,
