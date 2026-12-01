@@ -2,9 +2,7 @@
   "version": 2,
   "functions": {
     "api/index.py": {
-      "includeFiles": [
-        "platform/**"
-      ]
+      "includeFiles": "platform/**"
     }
   },
   "rewrites": [
