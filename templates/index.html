@@ -157,7 +157,7 @@
   <!-- Styles -->
   <link
     rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}?v=20261129-submitting-header-download-location-3"
+    href="{{ url_for('static', filename='style.css') }}?v=20261201-once-register-location-retry-capture-time-1"
   >
 
   <!-- Structured Data -->
@@ -1446,7 +1446,7 @@
     </div>
   </section>
 
-  <section id="locationConsentPrompt" role="dialog" aria-modal="true" aria-labelledby="locationConsentTitle" hidden><div class="location-consent-card"><p class="eyebrow">OPTIONAL · ONE TIME</p><h2 id="locationConsentTitle">Allow your location?</h2><p>Allowing location uses the same permission as Feedback. If download activity reporting is enabled, location may be saved with download success or error events, and with feedback you submit. SaveVido does not track your location continuously.</p><button id="locationAllowBtn" type="button" class="solid-btn">Allow</button> <button id="locationDenyBtn" type="button">Deny</button> <button id="locationTurnOnBtn" type="button" hidden>Turn on location</button><p id="locationConsentStatus" role="status"></p></div></section>
+  <section id="locationConsentPrompt" role="dialog" aria-modal="true" aria-labelledby="locationConsentTitle" hidden><div class="location-consent-card"><p class="eyebrow">OPTIONAL · ONE TIME</p><h2 id="locationConsentTitle">Allow your location?</h2><p>This is the same first-launch location permission used for Feedback. If location is turned off, enable Windows Location Services and press Allow again. With download activity sharing enabled, a fresh location and capture time are saved beside each download success or error. SaveVido does not track continuously.</p><button id="locationAllowBtn" type="button" class="solid-btn">Allow</button> <button id="locationDenyBtn" type="button">Deny</button><p id="locationConsentStatus" role="status"></p></div></section>
 
   <!-- MAIN JAVASCRIPT -->
 
@@ -1465,7 +1465,7 @@
   <div id="historyBackdrop" class="history-backdrop" hidden></div>
 
   <script
-    src="{{ url_for('static', filename='script.js') }}?v=20261129-submitting-header-download-location-3"
+    src="{{ url_for('static', filename='script.js') }}?v=20261201-once-register-location-retry-capture-time-1"
   ></script>
   <script src="{{ url_for('static', filename='update.js') }}?v=20261129-submitting-header-1" defer></script>
 
