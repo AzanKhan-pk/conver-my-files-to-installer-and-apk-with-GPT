@@ -16,7 +16,7 @@
   "channels": {
     "windows": {
       "version": "1.0.300",
-      "status": "Latest Windows Setup: version 1.0.300",
+      "status": "Latest Windows installer v1.0.300 available.",
       "download_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest/download/SaveVido-Setup.exe",
       "minimum_os": "Windows 10/11",
       "sha256": "de31f3317f43385590df15ad747fe7f5d3a3840f7f303ef90aeec97f902f8d2c",
@@ -24,11 +24,11 @@
     },
     "android": {
       "version": "1.0.300",
-      "status": "Android test APK v1.0.300; new install package ID for install-conflict fix. Device testing required.",
+      "status": "Android test APK v1.0.300; fresh package ID to avoid conflict with earlier test install. Signature verified; physical device testing still needed.",
       "download_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/android-v1.0.300/SaveVido-Android-1.0.300.apk",
       "minimum_os": "Android 6.0+",
       "release_page_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/tag/android-v1.0.300",
-      "sha256": "d8fae87e95a95c43be119c9a23be8d447e4a96853f75164dd29014b6aede1f11"
+      "sha256": "d0cf83c8a5d1bd45e9ee8cb800acdb3ca429916ab1220f8152ce5c2765142873"
     },
     "microsoft_store": {
       "version": null,
