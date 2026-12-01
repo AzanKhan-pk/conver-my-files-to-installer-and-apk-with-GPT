@@ -3,3 +3,48 @@
 
 /* Version labels sit directly below each platform download button. */
 .download-action{display:flex;flex-direction:column;align-items:flex-end;gap:7px;min-width:180px}.download-version{display:block;color:var(--muted);font:9px 'DM Mono',monospace;text-align:right;line-height:1.4}.download-action button{cursor:not-allowed}@media(max-width:680px){.download-card{grid-template-columns:42px minmax(0,1fr);}.download-action{grid-column:2;align-items:flex-start;min-width:0}.download-version{text-align:left}}
+
+/* Responsive containment: keep decorative artwork and cards inside all viewports. */
+html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}
+.wrap,.topbar,.footer,.hero-copy,.visual,.download-card,.download-action,.update-panel{min-width:0}
+img,svg,video,canvas{max-width:100%}
+.visual{overflow:hidden}
+.download-card>*{min-width:0}
+.download-card h3,.download-card p,.download-card .status{overflow-wrap:anywhere}
+.download-action a,.download-action button{max-width:100%;white-space:normal;text-align:center}
+@media(max-width:800px){
+ .topbar{flex-wrap:wrap;min-height:70px;padding:12px 0;gap:12px}
+ .topbar .brand{flex:1 1 auto;min-width:0}
+ .topbar .chip{flex:0 0 auto;padding:9px 10px;max-width:100%}
+ .hero{min-height:auto;padding:52px 0 48px;gap:18px}
+ .hero-copy{width:100%;max-width:100%}
+ .hero h1{font-size:clamp(42px,13vw,72px);max-width:100%;overflow-wrap:normal}
+ .lead{font-size:14px}
+ .actions{flex-wrap:wrap;gap:14px}
+ .hero-meta{flex-wrap:wrap;justify-content:flex-start;gap:12px 18px;margin-top:42px}
+ .visual{height:320px;width:100%}
+ .orbit.one{width:min(420px,130vw)}
+ .orbit.two{width:220px;height:300px}
+ .app-preview{width:min(440px,95%)}
+ .downloads,.updates{width:calc(100% - 2*var(--space));max-width:100%}
+ .download-card{grid-template-columns:36px minmax(0,1fr);gap:12px;padding:20px}
+ .download-action{grid-column:2;align-items:flex-start;min-width:0}
+ .download-version{text-align:left;overflow-wrap:anywhere}
+ .update-panel{padding:18px}
+ .update-row{gap:10px;flex-wrap:wrap}
+ .update-row b{max-width:100%;text-align:right;overflow-wrap:anywhere}
+ .footer{width:calc(100% - 2*var(--space));flex-wrap:wrap;gap:14px;padding:24px 0}
+ .footer>*{max-width:100%;overflow-wrap:anywhere}
+}
+@media(max-width:420px){
+ .topbar .brand{gap:7px;font-size:9px;letter-spacing:.06em}
+ .topbar .brand img{width:32px;height:32px}
+ .topbar .chip{font-size:10px;padding:8px}
+ .hero h1{font-size:clamp(40px,12.5vw,54px);letter-spacing:-.07em}
+ .preview-body{padding:17px}
+ .fake-input{font-size:10px;gap:5px}
+ .fake-input span{padding:6px}
+ .quality,.formats{font-size:8px;flex-wrap:wrap}
+ .download-card{padding:16px}
+ .update-row{font-size:9px}
+}

@@ -30,33 +30,54 @@ function setupAnalyticsConsent(){
     if(banner)banner.style.display="none";
   });
 }
-async function loadPlatformData(){
-  try{
-    const releaseRes=await fetch("/release-config.json?ts="+Date.now(),{cache:"no-store"});
-    if(releaseRes.ok){
-      const r=await releaseRes.json(),channels=r.channels||{};
-      const win=channels.windows||{},android=channels.android||{},store=channels.microsoft_store||{};
-      $("windows-version").textContent=win.version||win.status||"Not published";
-      $("android-version").textContent=android.version||android.status||"In development";
-      $("store-version").textContent=store.version||store.status||"Not published";
-      $("update-status").textContent=r.update_service?.status||"Connected";
-      if($("windows-status"))$("windows-status").textContent=win.status||"Not published";
-      const versionLabel=$("windows-download-version");
-      if(versionLabel)versionLabel.textContent=win.version?("Version "+win.version):"Version not published";
-      const androidVersionLabel=$("android-download-version");
-      if(androidVersionLabel)androidVersionLabel.textContent=android.version?("Version "+android.version):"In development";
-      const storeVersionLabel=$("store-download-version");
-      if(storeVersionLabel)storeVersionLabel.textContent=store.version?("Version "+store.version):"Not published";
-      if($("android-status"))$("android-status").textContent=android.status||"In development";
-      if($("store-status"))$("store-status").textContent=store.status||"Not submitted";
-      const winLink=$("windows-download");
-      if(winLink&&win.download_url){winLink.href=win.download_url;winLink.textContent="Download Windows installer";winLink.removeAttribute("aria-disabled");}
-      else if(winLink){winLink.removeAttribute("href");winLink.setAttribute("aria-disabled","true");winLink.textContent="Download unavailable until verified";}
-    }
-  }catch(_){}
+const FALLBACK_WINDOWS_URL="https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest/download/SaveVido-Setup.exe";
+const FALLBACK_WINDOWS_VERSION="1.0.295";
+function showWindowsDownloadFallback(){
+  const link=$("windows-download"),version=$("windows-download-version");
+  if(link){link.href=FALLBACK_WINDOWS_URL;link.textContent="Download latest Windows installer";link.removeAttribute("aria-disabled");}
+  if(version)version.textContent="Latest Windows release · v"+FALLBACK_WINDOWS_VERSION;
+  if($("windows-version"))$("windows-version").textContent=FALLBACK_WINDOWS_VERSION;
+  if($("windows-status"))$("windows-status").textContent="Latest Windows installer available";
+  if($("update-status"))$("update-status").textContent="Latest release link ready";
 }
+async function loadPlatformData(){
+  let r=null;
+  const endpoints=["/release-config.json?ts="+Date.now(),"/platform/release-config.json?ts="+Date.now()];
+  for(const endpoint of endpoints){
+    try{
+      const response=await fetch(endpoint,{cache:"no-store"});
+      if(!response.ok)continue;
+      const data=await response.json();
+      if(data&&data.channels){r=data;break;}
+    }catch(_){}
+  }
+  if(!r){showWindowsDownloadFallback();return;}
+  const channels=r.channels||{},win=channels.windows||{},android=channels.android||{},store=channels.microsoft_store||{};
+  const version=win.version||FALLBACK_WINDOWS_VERSION;
+  $("windows-version").textContent=version;
+  $("android-version").textContent=android.version||android.status||"In development";
+  $("store-version").textContent=store.version||store.status||"Not published";
+  $("update-status").textContent=r.update_service?.status||"Connected";
+  if($("windows-status"))$("windows-status").textContent=win.status||"Latest Windows installer available";
+  const versionLabel=$("windows-download-version");
+  if(versionLabel)versionLabel.textContent="Version "+version+" · latest";
+  const androidVersionLabel=$("android-download-version");
+  if(androidVersionLabel)androidVersionLabel.textContent=android.version?("Version "+android.version):"In development";
+  const storeVersionLabel=$("store-download-version");
+  if(storeVersionLabel)storeVersionLabel.textContent=store.version?("Version "+store.version):"Not published";
+  if($("android-status"))$("android-status").textContent=android.status||"In development";
+  if($("store-status"))$("store-status").textContent=store.status||"Not submitted";
+  const winLink=$("windows-download");
+  if(winLink){
+    winLink.href=win.download_url||FALLBACK_WINDOWS_URL;
+    winLink.textContent="Download latest Windows installer";
+    winLink.removeAttribute("aria-disabled");
+  }
+}
+
 setupAnalyticsConsent();
 trackPageView();
 setInterval(trackPageView,120000);
+showWindowsDownloadFallback();
 loadPlatformData();
 setInterval(loadPlatformData,30000);
