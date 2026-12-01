@@ -50,8 +50,8 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SaveVido-Android-debug-APK
-          path: dist/SaveVido-Android-debug.apk
+          name: SaveVido-Android-1.0.300-APK
+          path: dist/SaveVido-Android-1.0.300.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -62,9 +62,9 @@ jobs:
           TAG="android-v1.0.300"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && EXISTS=1 || EXISTS=0
           if [ "$EXISTS" = "1" ]; then
-            gh release upload "$TAG" dist/SaveVido-Android-debug.apk --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload "$TAG" dist/SaveVido-Android-1.0.300.apk --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" dist/SaveVido-Android-debug.apk \
+            gh release create "$TAG" dist/SaveVido-Android-1.0.300.apk \
               --title "SaveVido Android v1.0.300 (Test APK)" \
               --notes "Installable Android WebView test build, version 1.0.300. This is a prerelease for device testing; verify downloader API behavior before treating it as a production release." \
               --prerelease --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
