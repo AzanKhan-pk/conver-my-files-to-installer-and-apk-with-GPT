@@ -6,14 +6,14 @@ android {
     namespace = "com.azankhan.savevido"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.azankhan.savevido"
+        applicationId = "com.azankhan.savevido.mobile"
         minSdk = 23
         targetSdk = 35
-        versionCode = 300
+        versionCode = 301
         versionName = "1.0.300"
     }
     buildTypes {
-        debug { applicationIdSuffix = ".debug" }
+        debug { }
         release { isMinifyEnabled = false }
     }
     compileOptions {
