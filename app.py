@@ -1676,11 +1676,12 @@ def location_capture():
         accuracy = float(payload.get("location_accuracy_m", 0))
         if not (-90 <= lat <= 90 and -180 <= lon <= 180 and 0 <= accuracy <= 100000):
             raise ValueError("invalid coordinates")
+        captured_at = datetime.now(timezone.utc).isoformat()
         shared_file.write_text(json.dumps({
             "latitude": lat, "longitude": lon,
-            "location_accuracy_m": accuracy, "captured_at": datetime.now(timezone.utc).isoformat()
+            "location_accuracy_m": accuracy, "captured_at": captured_at
         }), encoding="utf-8")
-        return jsonify({"ok": True})
+        return jsonify({"ok": True, "captured_at": captured_at})
     except (OSError, TypeError, ValueError):
         return jsonify({"ok": False, "error": "Could not save the shared location."}), 400
 
@@ -1690,12 +1691,19 @@ def client_session():
     return jsonify({"session_id": get_or_create_client_session()})
 
 
-@app.post("/api/download-activity-consent")
+@app.route("/api/download-activity-consent", methods=["GET", "POST"])
 def download_activity_consent():
     global TELEMETRY_ACTIVITY_ENABLED, TELEMETRY_SOURCE_URLS_ENABLED
+    consent_file = APP_DATA_DIR / "download-activity-consent.json"
+    if request.method == "GET":
+        try:
+            saved = json.loads(consent_file.read_text(encoding="utf-8"))
+            enabled = saved.get("enabled") is True
+        except (OSError, ValueError, TypeError):
+            enabled = TELEMETRY_ACTIVITY_ENABLED is True
+        return jsonify({"ok": True, "enabled": enabled})
     payload = request.get_json(silent=True) or {}
     enabled = payload.get("enabled") is True
-    consent_file = APP_DATA_DIR / "download-activity-consent.json"
     try:
         consent_file.write_text(json.dumps({"enabled": enabled, "source_urls": enabled, "updated_at": now_iso()}), encoding="utf-8")
     except OSError:
