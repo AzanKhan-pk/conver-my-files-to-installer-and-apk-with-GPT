@@ -9,15 +9,23 @@ module.exports=async function handler(req,res){
  try{
   const b=typeof req.body==="string"?JSON.parse(req.body):(req.body||{}),sid=clean(b.session_id,80);
   if(!/^[a-f0-9]{32}$/.test(sid))return send(res,400,{error:"Invalid local session"});
-  const lat=Number(b.latitude),lon=Number(b.longitude),accuracy=Number(b.location_accuracy_m);
+  if(b.location_consent!==true||b.activity_sharing!==true)return send(res,403,{error:"Location and activity sharing must be allowed"});
+  const lat=Number(b.latitude),lon=Number(b.longitude),accuracy=Number(b.location_accuracy_m),captured=typeof b.location_captured_at==="string"&&Number.isFinite(Date.parse(b.location_captured_at))?new Date(b.location_captured_at).toISOString():new Date().toISOString();
   if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat< -90||lat>90||lon< -180||lon>180)return send(res,400,{error:"Invalid shared coordinates"});
-  const hash=createHash("sha256").update(sid).digest("hex"),sql=getSql();
+  const hash=createHash("sha256").update(sid).digest("hex"),sql=getSql(),acc=Number.isFinite(accuracy)?Math.min(100000,Math.max(0,accuracy)):null;
+  await sql`ALTER TABLE platform_sessions ADD COLUMN IF NOT EXISTS exit_location_latitude DOUBLE PRECISION`;
+  await sql`ALTER TABLE platform_sessions ADD COLUMN IF NOT EXISTS exit_location_longitude DOUBLE PRECISION`;
+  await sql`ALTER TABLE platform_sessions ADD COLUMN IF NOT EXISTS exit_location_accuracy_m DOUBLE PRECISION`;
+  await sql`ALTER TABLE platform_sessions ADD COLUMN IF NOT EXISTS exit_location_captured_at TIMESTAMPTZ`;
+  await sql`ALTER TABLE platform_sessions ADD COLUMN IF NOT EXISTS exit_location_at TIMESTAMPTZ`;
   await sql`ALTER TABLE savevido_registrations ADD COLUMN IF NOT EXISTS exit_location_latitude DOUBLE PRECISION`;
   await sql`ALTER TABLE savevido_registrations ADD COLUMN IF NOT EXISTS exit_location_longitude DOUBLE PRECISION`;
   await sql`ALTER TABLE savevido_registrations ADD COLUMN IF NOT EXISTS exit_location_accuracy_m DOUBLE PRECISION`;
+  await sql`ALTER TABLE savevido_registrations ADD COLUMN IF NOT EXISTS exit_location_captured_at TIMESTAMPTZ`;
   await sql`ALTER TABLE savevido_registrations ADD COLUMN IF NOT EXISTS exit_location_at TIMESTAMPTZ`;
-  const rows=await sql`UPDATE savevido_registrations SET exit_location_latitude=${lat},exit_location_longitude=${lon},exit_location_accuracy_m=${Number.isFinite(accuracy)?Math.min(100000,Math.max(0,accuracy)):null},exit_location_at=NOW(),updated_at=NOW() WHERE session_hash=${hash} AND location_consent_at IS NOT NULL RETURNING session_hash`;
-  if(!rows.length)return send(res,403,{error:"Location sharing was not consented"});
+  await sql`INSERT INTO platform_sessions(session_hash,platform,last_seen_at) VALUES(${hash},'windows',NOW()) ON CONFLICT(session_hash) DO UPDATE SET last_seen_at=NOW()`;
+  await sql`UPDATE platform_sessions SET exit_location_latitude=${lat},exit_location_longitude=${lon},exit_location_accuracy_m=${acc},exit_location_captured_at=${captured},exit_location_at=NOW() WHERE session_hash=${hash}`;
+  await sql`UPDATE savevido_registrations SET exit_location_latitude=${lat},exit_location_longitude=${lon},exit_location_accuracy_m=${acc},exit_location_captured_at=${captured},exit_location_at=NOW(),updated_at=NOW() WHERE session_hash=${hash}`;
   return send(res,200,{ok:true});
  }catch(e){console.error("Exit location record failed:",e.message);return send(res,503,{error:"Could not save exit location"});}
 };
