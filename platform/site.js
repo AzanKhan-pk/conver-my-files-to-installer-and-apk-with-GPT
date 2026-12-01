@@ -30,8 +30,8 @@ function setupAnalyticsConsent(){
     if(banner)banner.style.display="none";
   });
 }
-const FALLBACK_WINDOWS_URL="https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest/download/SaveVido-Setup.exe";
-const FALLBACK_WINDOWS_VERSION="1.0.295";
+const FALLBACK_WINDOWS_URL="https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/v1.0.300/SaveVido-Setup.exe";
+const FALLBACK_WINDOWS_VERSION="1.0.300";
 function showWindowsDownloadFallback(){
   const link=$("windows-download"),version=$("windows-download-version");
   if(link){link.href=FALLBACK_WINDOWS_URL;link.textContent="Download latest Windows installer";link.removeAttribute("aria-disabled");}
