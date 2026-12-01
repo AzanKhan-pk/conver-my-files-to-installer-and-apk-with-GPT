@@ -11,7 +11,7 @@
       "android_latest": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest/download/SaveVido.apk",
       "microsoft_store": "https://www.microsoft.com/store/apps"
     },
-    "android_latest": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/android-v0.1.0/SaveVido-Android-debug.apk"
+    "android_latest": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/android-v1.0.300/SaveVido-Android-1.0.300.apk"
   },
   "channels": {
     "windows": {
@@ -23,12 +23,11 @@
       "release_page_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest"
     },
     "android": {
-      "version": "0.1.0",
-      "status": "Development test APK built; Android device and backend feature testing still required.",
-      "download_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/android-v0.1.0/SaveVido-Android-debug.apk",
+      "version": "1.0.300",
+      "status": "Test APK version 1.0.300 built; installation and full downloader behavior still require device testing.",
+      "download_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/android-v1.0.300/SaveVido-Android-1.0.300.apk",
       "minimum_os": "Android 6.0+",
-      "sha256": "8c7c9890d7883d7ca758cbc2affad081c43940952bc3eba5c78857945da863d9",
-      "release_page_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/tag/android-v0.1.0"
+      "release_page_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/tag/android-v1.0.300"
     },
     "microsoft_store": {
       "version": null,
