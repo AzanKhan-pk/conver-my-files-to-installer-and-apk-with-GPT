@@ -22,3 +22,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+
+dependencies {
+    implementation("androidx.core:core:1.15.0")
+}
