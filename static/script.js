@@ -626,6 +626,7 @@ async function monitorDownload(jobId, panel, media) {
       await controlDownload(panel, jobId, "resume");
       continue;
     } else if (job.status === "cancelled") {
+      await refreshLocationForDownloadOutcome();
       setDownloadProgressMessage(panel, "Download cancelled.", true);
       disableDownloadControls(panel);
       return;
