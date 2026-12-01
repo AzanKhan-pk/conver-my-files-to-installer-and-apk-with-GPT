@@ -10,7 +10,8 @@
       "windows_latest": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest/download/SaveVido-Setup.exe",
       "android_latest": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest/download/SaveVido.apk",
       "microsoft_store": "https://www.microsoft.com/store/apps"
-    }
+    },
+    "android_latest": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/android-v0.1.0/SaveVido-Android-debug.apk"
   },
   "channels": {
     "windows": {
@@ -22,13 +23,12 @@
       "release_page_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest"
     },
     "android": {
-      "version": null,
-      "status": "Android app is being developed. APK download will be enabled after a real installable package is built and checked.",
-      "download_url": null,
-      "minimum_os": "Android 8.0+",
-      "sha256": null,
-      "latest_download_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest/download/SaveVido.apk",
-      "release_page_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases"
+      "version": "0.1.0",
+      "status": "Development test APK built; Android device and backend feature testing still required.",
+      "download_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/android-v0.1.0/SaveVido-Android-debug.apk",
+      "minimum_os": "Android 6.0+",
+      "sha256": "8c7c9890d7883d7ca758cbc2affad081c43940952bc3eba5c78857945da863d9",
+      "release_page_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/tag/android-v0.1.0"
     },
     "microsoft_store": {
       "version": null,
