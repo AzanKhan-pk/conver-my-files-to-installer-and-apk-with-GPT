@@ -8,7 +8,7 @@
     "release_page_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases",
     "channels": {
       "windows_latest": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest/download/SaveVido-Setup.exe",
-      "android_latest": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest/download/SaveVido.apk",
+      "android_latest": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/android-v1.0.300/SaveVido-Android-1.0.300.apk",
       "microsoft_store": "https://www.microsoft.com/store/apps"
     },
     "android_latest": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/android-v1.0.300/SaveVido-Android-1.0.300.apk"
@@ -16,15 +16,15 @@
   "channels": {
     "windows": {
       "version": "1.0.300",
-      "status": "Available: latest verified Windows installer.",
-      "download_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/v1.0.300/SaveVido-Setup.exe",
+      "status": "Latest Windows Setup: version 1.0.300",
+      "download_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest/download/SaveVido-Setup.exe",
       "minimum_os": "Windows 10/11",
       "sha256": "de31f3317f43385590df15ad747fe7f5d3a3840f7f303ef90aeec97f902f8d2c",
       "release_page_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest"
     },
     "android": {
       "version": "1.0.300",
-      "status": "Android WebView test APK v1.0.300; signature verified. Physical-device testing of all download workflows is still needed.",
+      "status": "Android test APK v1.0.300; new install package ID for install-conflict fix. Device testing required.",
       "download_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/android-v1.0.300/SaveVido-Android-1.0.300.apk",
       "minimum_os": "Android 6.0+",
       "release_page_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/tag/android-v1.0.300",
