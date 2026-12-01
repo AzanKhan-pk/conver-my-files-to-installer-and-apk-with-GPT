@@ -66,6 +66,13 @@ async function loadPlatformData(){
   const storeVersionLabel=$("store-download-version");
   if(storeVersionLabel)storeVersionLabel.textContent=store.version?("Version "+store.version):"Not published";
   if($("android-status"))$("android-status").textContent=android.status||"In development";
+  const androidLink=$("android-download");
+  if(androidLink&&android.download_url){
+    androidLink.href=android.download_url;
+    androidLink.textContent="Download Android test APK";
+    androidLink.removeAttribute("aria-disabled");
+  }
+
   if($("store-status"))$("store-status").textContent=store.status||"Not submitted";
   const winLink=$("windows-download");
   if(winLink){
