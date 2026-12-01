@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="#08080E" />
+    <item android:color="#08080E" />
     <item android:width="112dp" android:height="112dp" android:gravity="center">
         <bitmap android:src="@drawable/ic_launcher" android:gravity="center" android:filter="true" />
     </item>
