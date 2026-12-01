@@ -9,11 +9,11 @@ android {
         applicationId = "com.azankhan.savevido"
         minSdk = 23
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 300
+        versionName = "1.0.300"
     }
     buildTypes {
-        debug { applicationIdSuffix = ".debug"; versionNameSuffix = "-debug" }
+        debug { applicationIdSuffix = ".debug" }
         release { isMinifyEnabled = false }
     }
     compileOptions {
