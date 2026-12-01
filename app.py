@@ -137,17 +137,20 @@ def send_telemetry(event_type, source_url=None, error=None, file_type=None):
                 if TELEMETRY_ACTIVITY_ENABLED and event_type in {"download_succeeded", "download_failed", "download_incomplete"}:
                     # The desktop UI refreshes the location when it receives the terminal job state.
                     # Wait briefly so the latest user-permitted coordinates can be saved locally first.
-                    threading.Event().wait(8)
+                    threading.Event().wait(15)
                     try:
                         consent = json.loads((APP_DATA_DIR / "location-consent.json").read_text(encoding="utf-8"))
                         shared = json.loads((APP_DATA_DIR / "shared-location.json").read_text(encoding="utf-8"))
                         lat, lon = float(shared.get("latitude")), float(shared.get("longitude"))
-                        if consent.get("decision") == "allowed" and -90 <= lat <= 90 and -180 <= lon <= 180:
+                        captured_at = datetime.fromisoformat(str(shared.get("captured_at") or "").replace("Z", "+00:00"))
+                        age_seconds = (datetime.now(timezone.utc) - captured_at.astimezone(timezone.utc)).total_seconds()
+                        if consent.get("decision") == "allowed" and 0 <= age_seconds <= 120 and -90 <= lat <= 90 and -180 <= lon <= 180:
                             payload.update({
                                 "location_consent": True,
                                 "latitude": lat,
                                 "longitude": lon,
                                 "location_accuracy_m": shared.get("location_accuracy_m"),
+                                "location_captured_at": captured_at.astimezone(timezone.utc).isoformat(),
                             })
                     except (OSError, ValueError, TypeError, AttributeError):
                         pass
@@ -1675,7 +1678,7 @@ def location_capture():
             raise ValueError("invalid coordinates")
         shared_file.write_text(json.dumps({
             "latitude": lat, "longitude": lon,
-            "location_accuracy_m": accuracy, "captured_at": now_iso()
+            "location_accuracy_m": accuracy, "captured_at": datetime.now(timezone.utc).isoformat()
         }), encoding="utf-8")
         return jsonify({"ok": True})
     except (OSError, TypeError, ValueError):
