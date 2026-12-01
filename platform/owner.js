@@ -14,8 +14,10 @@ function renderDownloadEvents(events){
   const url=e.source_url?link(e.source_url,"Open source URL"):esc(e.source_host||"Source not shared");
   const err=e.error_message?'<div style="white-space:pre-wrap;color:#ffb4a9">'+esc(e.error_code||"Error")+': '+esc(e.error_message)+'</div>':"";
   const hasCoords=e.location_latitude!==null&&e.location_longitude!==null&&Number.isFinite(Number(e.location_latitude))&&Number.isFinite(Number(e.location_longitude));
-  const map=hasCoords?'<div>'+link("https://www.google.com/maps?q="+encodeURIComponent(e.location_latitude+","+e.location_longitude),"Open download exit location")+'</div>':"";
-  return '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><small>'+date+'</small><br><strong>'+kind+'</strong> · '+url+map+err+'</div>';
+  const map=hasCoords?'<div>'+link("https://www.google.com/maps?q="+encodeURIComponent(e.location_latitude+","+e.location_longitude),"Open location at download result")+'</div>':"";
+  const captured=e.location_captured_at?'<small>Location captured: '+esc(time(e.location_captured_at))+'</small>':"";
+  const accuracy=Number.isFinite(Number(e.location_accuracy_m))&&e.location_accuracy_m!==null?'<small>Accuracy ±'+Math.round(Number(e.location_accuracy_m))+' m</small>':"";
+  return '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><small>'+date+'</small><br><strong>'+kind+'</strong> · '+url+map+captured+accuracy+err+'</div>';
  }).join("")+'</div></details>';
 }
 function renderRegisteredUsers(users){
