@@ -44,8 +44,8 @@ jobs:
       - name: Prepare APK and checksum
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/SaveVido-Android-debug.apk
-          sha256sum dist/SaveVido-Android-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/SaveVido-Android-1.0.300.apk
+          sha256sum dist/SaveVido-Android-1.0.300.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -59,13 +59,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="android-v0.1.0"
+          TAG="android-v1.0.300"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && EXISTS=1 || EXISTS=0
           if [ "$EXISTS" = "1" ]; then
             gh release upload "$TAG" dist/SaveVido-Android-debug.apk --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" dist/SaveVido-Android-debug.apk \
-              --title "SaveVido Android v0.1.0 (Test APK)" \
-              --notes "Installable Android WebView test build. This is a prerelease for device testing; verify downloader API behavior before treating it as a production release." \
+              --title "SaveVido Android v1.0.300 (Test APK)" \
+              --notes "Installable Android WebView test build, version 1.0.300. This is a prerelease for device testing; verify downloader API behavior before treating it as a production release." \
               --prerelease --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
           fi
