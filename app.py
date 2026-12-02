@@ -108,7 +108,7 @@ def configure_telemetry(app_version="unknown", enabled=False):
         get_or_create_client_session()
 
 
-def send_telemetry(event_type, source_url=None, error=None, file_type=None):
+def send_telemetry(event_type, source_url=None, error=None, file_type=None, job_id=None, title=None, quality=None, filename=None, file_size=None):
     """Send only events covered by the user's consent, without delaying downloads."""
     allowed = {"app_open", "app_heartbeat", "download_succeeded", "download_failed", "download_incomplete"}
     if event_type not in allowed or not (TELEMETRY_ENABLED or TELEMETRY_ACTIVITY_ENABLED):
@@ -129,6 +129,12 @@ def send_telemetry(event_type, source_url=None, error=None, file_type=None):
             "error_code": ("network_error" if error and "network" in message.lower() else "download_error") if error else None,
             "error_message": message or None,
             "share_source_url": bool(TELEMETRY_SOURCE_URLS_ENABLED),
+            "job_id": str(job_id or "")[:80] or None,
+            "download_title": str(title or "")[:300] or None,
+            "quality": str(quality or "")[:24] or None,
+            "file_name": str(filename or "")[:260] or None,
+            "file_size_bytes": int(file_size) if str(file_size or "").isdigit() else None,
+            "occurred_at": datetime.now(timezone.utc).isoformat(),
         }
         if TELEMETRY_SOURCE_URLS_ENABLED and source_url:
             payload["source_url"] = str(source_url)[:2048]
