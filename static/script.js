@@ -283,7 +283,12 @@ document.querySelectorAll(".quality-grid button").forEach((button) => {
   });
 });
 
+let fetchInProgress = false;
+
 fetchButton.addEventListener("click", async () => {
+  // Guard against rapid clicks/Enter plus click dispatch starting duplicate
+  // metadata requests while the first Fetch is still running.
+  if (fetchInProgress) return;
   const url = urlInput.value.trim();
 
   if (!url) {
@@ -292,6 +297,7 @@ fetchButton.addEventListener("click", async () => {
     return;
   }
 
+  fetchInProgress = true;
   setButtonLoading(
     fetchButton,
     true,
@@ -439,6 +445,7 @@ fetchButton.addEventListener("click", async () => {
       url
     );
   } finally {
+    fetchInProgress = false;
     setButtonLoading(
       fetchButton,
       false,
