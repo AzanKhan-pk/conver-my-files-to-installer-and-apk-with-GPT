@@ -48,6 +48,7 @@ class MainActivity : Activity() {
     private var pendingLegacyFile: Pair<String, ByteArray>? = null
     private val geoRequestCode = 7401
     private val storageRequestCode = 7402
+    private val notificationRequestCode = 7403
     private val homeUrl = "https://savevido.vercel.app/"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -187,6 +188,20 @@ class MainActivity : Activity() {
         if (savedInstanceState != null && webView.restoreState(savedInstanceState) != null) {
             // Restore the previous page and navigation state.
         } else {
+            requestNotificationsThenOpenHome()
+        }
+    }
+
+    private fun requestNotificationsThenOpenHome() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                notificationRequestCode
+            )
+        } else {
             webView.loadUrl(homeUrl)
         }
     }
@@ -217,7 +232,10 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == geoRequestCode) {
+        if (requestCode == notificationRequestCode) {
+            // Continue into the app whether notifications are allowed or denied.
+            webView.loadUrl(homeUrl)
+        } else if (requestCode == geoRequestCode) {
             pendingGeoCallback?.invoke(pendingGeoOrigin, hasLocationPermission(), false)
             pendingGeoCallback = null
             pendingGeoOrigin = null
