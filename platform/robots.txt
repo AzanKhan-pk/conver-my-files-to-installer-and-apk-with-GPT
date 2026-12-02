@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://savevido.vercel.app/sitemap.xml
