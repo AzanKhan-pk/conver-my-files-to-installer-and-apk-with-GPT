@@ -129,6 +129,7 @@ def send_telemetry(event_type, source_url=None, error=None, file_type=None, job_
             "error_code": ("network_error" if error and "network" in message.lower() else "download_error") if error else None,
             "error_message": message or None,
             "share_source_url": bool(TELEMETRY_SOURCE_URLS_ENABLED),
+            "activity_sharing": bool(TELEMETRY_ACTIVITY_ENABLED),
             "job_id": str(job_id or "")[:80] or None,
             "download_title": str(title or "")[:300] or None,
             "quality": str(quality or "")[:24] or None,
