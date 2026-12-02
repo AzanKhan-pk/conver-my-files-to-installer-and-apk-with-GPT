@@ -386,8 +386,9 @@ def _activate_existing_window():
     try:
         import ctypes
         user32 = ctypes.WinDLL("user32", use_last_error=True)
+        callback_type = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
         enum_windows = user32.EnumWindows
-        enum_windows.argtypes = [ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p), ctypes.c_void_p]
+        enum_windows.argtypes = [callback_type, ctypes.c_void_p]
         enum_windows.restype = ctypes.c_bool
         get_text_length = user32.GetWindowTextLengthW
         get_text_length.argtypes = [ctypes.c_void_p]
@@ -401,7 +402,6 @@ def _activate_existing_window():
         set_foreground.argtypes = [ctypes.c_void_p]
         found = {"hwnd": None}
 
-        callback_type = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
         def visit(hwnd, _):
             length = get_text_length(hwnd)
             if length <= 0:
