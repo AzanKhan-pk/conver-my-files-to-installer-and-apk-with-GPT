@@ -110,7 +110,7 @@ def configure_telemetry(app_version="unknown", enabled=False):
 
 def send_telemetry(event_type, source_url=None, error=None, file_type=None, job_id=None, title=None, quality=None, filename=None, file_size=None):
     """Send only events covered by the user's consent, without delaying downloads."""
-    allowed = {"app_open", "app_heartbeat", "download_succeeded", "download_failed", "download_incomplete"}
+    allowed = {"app_open", "app_heartbeat", "fetch_failed", "download_succeeded", "download_failed", "download_incomplete"}
     if event_type not in allowed or not (TELEMETRY_ENABLED or TELEMETRY_ACTIVITY_ENABLED):
         return
     if not TELEMETRY_SESSION_ID:
@@ -1603,25 +1603,25 @@ def run_download_job(job_id):
             file_size=final_size,
         )
         JOB_PROGRESS_SAMPLES.pop(job_id, None)
-        send_telemetry("download_succeeded", source_url=url, file_type=file_type)
+        send_telemetry("download_succeeded", source_url=url, file_type=file_type, job_id=job_id, title=title, quality=quality, filename=final_path.name, file_size=final_size)
 
     except Exception as error:
         if find_stop_signal(error):
             current_job = get_job(job_id) or {}
             if current_job.get("cancel_requested"):
                 update_job(job_id, status="cancelled", cancel_requested=False)
-                send_telemetry("download_incomplete", source_url=url, error="Download cancelled by user.", file_type=current_job.get("file_type"))
+                send_telemetry("download_incomplete", source_url=url, error="Download cancelled by user.", file_type=current_job.get("file_type"), job_id=job_id, title=current_job.get("title"), quality=current_job.get("quality"), filename=current_job.get("filename"), file_size=current_job.get("file_size"))
                 cleanup_job_files(current_job)
             else:
                 update_job(job_id, status="paused", pause_requested=False, speed=0)
-                send_telemetry("download_incomplete", source_url=url, error="Download paused by user.", file_type=current_job.get("file_type"))
+                send_telemetry("download_incomplete", source_url=url, error="Download paused by user.", file_type=current_job.get("file_type"), job_id=job_id, title=current_job.get("title"), quality=current_job.get("quality"), filename=current_job.get("filename"), file_size=current_job.get("file_size"))
             return
 
         app.logger.exception("Download job failed")
         current_job = get_job(job_id) or {}
-        send_telemetry("download_failed", source_url=url, error=humanize_error(error), file_type=current_job.get("file_type"))
+        send_telemetry("download_failed", source_url=url, error=humanize_error(error), file_type=current_job.get("file_type"), job_id=job_id, title=current_job.get("title"), quality=current_job.get("quality"), filename=current_job.get("filename"), file_size=current_job.get("file_size"))
         if is_network_error(error):
-            send_telemetry("download_incomplete", source_url=url, error="Download interrupted because the network failed.", file_type=current_job.get("file_type"))
+            send_telemetry("download_incomplete", source_url=url, error="Download interrupted because the network failed.", file_type=current_job.get("file_type"), job_id=job_id, title=current_job.get("title"), quality=current_job.get("quality"), filename=current_job.get("filename"), file_size=current_job.get("file_size"))
             update_job(
                 job_id,
                 status="network_error",
@@ -1835,6 +1835,7 @@ def api_info():
         info = get_media_info(url, browser_cookies=browser_cookies)
 
         if not info:
+            send_telemetry("fetch_failed", source_url=url, error="Could not retrieve media information.")
             return jsonify({
                 "ok": False,
                 "error": "Could not retrieve media information."
@@ -1859,12 +1860,16 @@ def api_info():
         })
 
     except ValueError as error:
+        if "url" in locals() and url:
+            send_telemetry("fetch_failed", source_url=url, error=str(error))
         return jsonify({
             "ok": False,
             "error": str(error),
         }), 400
 
     except Exception as error:
+        if "url" in locals() and url:
+            send_telemetry("fetch_failed", source_url=url, error=humanize_error(error))
         app.logger.warning(
             "Media info error: %s", error
         )
@@ -2210,7 +2215,7 @@ def cancel_download(job_id):
             pause_requested=False,
             speed=0,
         )
-        send_telemetry("download_incomplete", source_url=job.get("url"), error="Download cancelled by user.", file_type=job.get("file_type"))
+        send_telemetry("download_incomplete", source_url=job.get("url"), error="Download cancelled by user.", file_type=job.get("file_type"), job_id=job_id, title=job.get("title"), quality=job.get("quality"), filename=job.get("filename"), file_size=job.get("file_size"))
         cleanup_job_files(job)
     else:
         update_job(job_id, cancel_requested=True)
