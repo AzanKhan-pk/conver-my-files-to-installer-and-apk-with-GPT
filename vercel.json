@@ -7,6 +7,14 @@
   },
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/platform/sitemap.xml"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/platform/robots.txt"
+    },
+    {
       "source": "/(.*)",
       "destination": "/api/index.py"
     }
