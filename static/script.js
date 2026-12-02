@@ -586,6 +586,7 @@ async function controlDownload(panel, jobId, action) {
 
 async function refreshLocationForDownloadOutcome() {
   if (!new URLSearchParams(window.location.search).has("desktop")) return;
+  if (localStorage.getItem("savevido_activity_sharing_enabled_v1") !== "true") return;
   try {
     const consent = await fetch("/api/location-consent", { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject(new Error("Location consent unavailable")));
     if (consent.decision !== "allowed" || !navigator.geolocation) return;
@@ -799,22 +800,172 @@ window.addEventListener("pagehide",()=>{try{if(localStorage.getItem("savevido_ac
 
 async function requestLocationOnce() {
   if (!new URLSearchParams(window.location.search).has("desktop")) return;
-  try { const [activity, session] = await Promise.all([fetch("/api/download-activity-consent",{cache:"no-store"}),fetch("/api/client-session",{cache:"no-store"})]); if(activity.ok){const a=await activity.json();localStorage.setItem("savevido_activity_sharing_enabled_v1",a.enabled===true?"true":"false");} if(session.ok){const s=await session.json();if(s.session_id)localStorage.setItem("savevido_client_session_v1",s.session_id);} } catch (_) {}
-  const prompt=$("#locationConsentPrompt");
-  if(!prompt){initializeRegistrationPrompt();return;}
-  const status=$("#locationConsentStatus"),allow=$("#locationAllowBtn"),deny=$("#locationDenyBtn"),turnOn=$("#locationTurnOnBtn");
-  const title=$("#locationConsentTitle"),eyebrow=prompt.querySelector(".eyebrow"),description=title?.nextElementSibling;
-  let savedDecision=null,checkingLocation=false,refreshListenersAdded=false;
-  const saveDecision=async decision=>{const response=await fetch("/api/location-consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({decision})});if(!response.ok)throw new Error("Could not save your choice on this device.");localStorage.setItem("savevido_location_consent_v1",decision);};
-  const clearLocation=()=>{sessionStorage.removeItem(LOCATION_PENDING_KEY);fetch("/api/location-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clear:true})}).catch(()=>{});};
-  const showConsent=()=>{if(eyebrow)eyebrow.textContent="OPTIONAL · YOUR CHOICE";if(title)title.textContent="Allow your location?";if(description)description.textContent="The same first-launch permission is used for Feedback and download completion/error locations. Location is only sent with download activity sharing enabled. SaveVido does not track continuously.";if(allow){allow.hidden=false;allow.textContent="Allow";}if(deny){deny.hidden=false;deny.textContent="Not now";}if(turnOn)turnOn.hidden=true;if(status)status.textContent="";prompt.hidden=false;};
-  const showLocationOff=()=>{if(eyebrow)eyebrow.textContent="LOCATION IS OFF";if(title)title.textContent="Turn on your location";if(description)description.textContent="Enable Location Services in Windows and make sure SaveVido can access location, then press Allow again. We will not save a download location until a fresh location is available.";if(allow){allow.hidden=false;allow.textContent="Allow";}if(deny){deny.hidden=false;deny.textContent="Continue without location";}if(turnOn)turnOn.hidden=true;if(status)status.textContent="";prompt.hidden=false;};
-  const checkDeviceLocation=async()=>{if(checkingLocation)return false;checkingLocation=true;try{if(!navigator.geolocation)throw new Error("Location API unavailable");const position=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:10000,maximumAge:0}));const data={latitude:position.coords.latitude,longitude:position.coords.longitude,location_accuracy_m:position.coords.accuracy};const saved=await fetch("/api/location-capture",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});if(!saved.ok)throw new Error("Could not save the location permission state.");const savedData=await saved.json();data.captured_at=savedData.captured_at||new Date().toISOString();sessionStorage.setItem(LOCATION_PENDING_KEY,JSON.stringify(data));prompt.hidden=true;return true;}catch(_){clearLocation();showLocationOff();return false;}finally{checkingLocation=false;}};
-  const addRefreshListeners=()=>{if(refreshListenersAdded)return;refreshListenersAdded=true;const refresh=async()=>{if(savedDecision==="allowed"&&await checkDeviceLocation())initializeRegistrationPrompt();};window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});};
-  allow?.addEventListener("click",async()=>{allow.disabled=true;if(deny)deny.disabled=true;if(status)status.textContent="Checking your device location…";try{await saveDecision("allowed");savedDecision="allowed";addRefreshListeners();if(await checkDeviceLocation())initializeRegistrationPrompt();}catch(error){if(status)status.textContent=error.message;}finally{allow.disabled=false;if(deny)deny.disabled=false;}});
-  deny?.addEventListener("click",async()=>{deny.disabled=true;try{await saveDecision("denied");savedDecision="denied";clearLocation();prompt.hidden=true;initializeRegistrationPrompt();}catch(error){if(status)status.textContent=error.message;}finally{deny.disabled=false;}});
-  try{const saved=await fetch("/api/location-consent",{cache:"no-store"}).then(response=>response.ok?response.json():Promise.reject(new Error("Could not read saved location preference.")));savedDecision=saved.decision;if(savedDecision)localStorage.setItem("savevido_location_consent_v1",savedDecision);}catch(error){if(status)status.textContent="Could not check your saved location permission. Please try again.";showConsent();return;}
-  if(savedDecision==="allowed"){addRefreshListeners();if(await checkDeviceLocation())initializeRegistrationPrompt();return;}
+
+  let activityEnabled = false;
+  try {
+    const [activity, session] = await Promise.all([
+      fetch("/api/download-activity-consent", { cache: "no-store" }),
+      fetch("/api/client-session", { cache: "no-store" })
+    ]);
+    if (activity.ok) {
+      const a = await activity.json();
+      activityEnabled = a.enabled === true;
+      localStorage.setItem("savevido_activity_sharing_enabled_v1", activityEnabled ? "true" : "false");
+    }
+    if (session.ok) {
+      const data = await session.json();
+      if (data.session_id) localStorage.setItem("savevido_client_session_v1", data.session_id);
+    }
+  } catch (_) {}
+
+  const prompt = $("#locationConsentPrompt");
+  if (!prompt) { initializeRegistrationPrompt(); return; }
+  const status = $("#locationConsentStatus"), allow = $("#locationAllowBtn"), deny = $("#locationDenyBtn"), turnOn = $("#locationTurnOnBtn");
+  const title = $("#locationConsentTitle"), eyebrow = prompt.querySelector(".eyebrow"), description = title?.nextElementSibling;
+  const activityDecisionKey = "savevido_activity_consent_prompt_v2";
+  let savedDecision = null, checkingLocation = false, refreshListenersAdded = false;
+
+  const saveDecision = async decision => {
+    const response = await fetch("/api/location-consent", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ decision })
+    });
+    if (!response.ok) throw new Error("Could not save your location permission on this device.");
+    localStorage.setItem("savevido_location_consent_v1", decision);
+  };
+  const setActivityConsent = async enabled => {
+    const response = await fetch("/api/download-activity-consent", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || "Could not save your database permission.");
+    activityEnabled = enabled;
+    localStorage.setItem("savevido_activity_sharing_enabled_v1", enabled ? "true" : "false");
+  };
+  const clearLocation = () => {
+    sessionStorage.removeItem(LOCATION_PENDING_KEY);
+    fetch("/api/location-capture", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clear: true })
+    }).catch(() => {});
+  };
+  const showConsent = () => {
+    if (eyebrow) eyebrow.textContent = "OPTIONAL · DATABASE CONSENT";
+    if (title) title.textContent = "Allow your location for our database?";
+    if (description) description.textContent = "If you allow, SaveVido will record download successes and errors, the source link and download details, together with a fresh location when a download finishes or fails and when you exit. Records are linked to your submitted contact details through a session ID. Location is not tracked continuously. You can choose Not now and use the app without sending this activity.";
+    if (allow) { allow.hidden = false; allow.textContent = "Allow for database"; }
+    if (deny) { deny.hidden = false; deny.textContent = "Not now"; }
+    if (turnOn) turnOn.hidden = true;
+    if (status) status.textContent = "";
+    prompt.hidden = false;
+  };
+  const showLocationOff = () => {
+    if (eyebrow) eyebrow.textContent = "LOCATION UNAVAILABLE";
+    if (title) title.textContent = "Turn on location access";
+    if (description) description.textContent = "Windows or SaveVido could not provide a fresh location. Enable Location Services and allow SaveVido to access it, then try again. No location is attached unless a fresh reading is available.";
+    if (allow) { allow.hidden = false; allow.textContent = "Try again"; }
+    if (deny) { deny.hidden = false; deny.textContent = "Continue without location"; }
+    if (turnOn) turnOn.hidden = true;
+    if (status) status.textContent = "";
+    prompt.hidden = false;
+  };
+  const checkDeviceLocation = async () => {
+    if (checkingLocation) return false;
+    checkingLocation = true;
+    try {
+      if (!navigator.geolocation) throw new Error("Location API unavailable");
+      const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: false, timeout: 10000, maximumAge: 0
+      }));
+      const data = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        location_accuracy_m: position.coords.accuracy
+      };
+      const response = await fetch("/api/location-capture", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error("Could not save the location permission state.");
+      const saved = await response.json();
+      data.captured_at = saved.captured_at || new Date().toISOString();
+      sessionStorage.setItem(LOCATION_PENDING_KEY, JSON.stringify(data));
+      prompt.hidden = true;
+      return true;
+    } catch (_) {
+      clearLocation();
+      showLocationOff();
+      return false;
+    } finally {
+      checkingLocation = false;
+    }
+  };
+  const addRefreshListeners = () => {
+    if (refreshListenersAdded) return;
+    refreshListenersAdded = true;
+    const refresh = async () => {
+      if (savedDecision === "allowed" && activityEnabled && await checkDeviceLocation()) initializeRegistrationPrompt();
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  };
+
+  allow?.addEventListener("click", async () => {
+    allow.disabled = true;
+    if (deny) deny.disabled = true;
+    if (status) status.textContent = "Saving permission and checking your location…";
+    try {
+      await saveDecision("allowed");
+      await setActivityConsent(true);
+      localStorage.setItem(activityDecisionKey, "allowed");
+      savedDecision = "allowed";
+      addRefreshListeners();
+      if (await checkDeviceLocation()) initializeRegistrationPrompt();
+    } catch (error) {
+      if (status) status.textContent = error.message || "Could not save your permission.";
+    } finally {
+      allow.disabled = false;
+      if (deny) deny.disabled = false;
+    }
+  });
+  deny?.addEventListener("click", async () => {
+    deny.disabled = true;
+    try {
+      await setActivityConsent(false);
+      await saveDecision("denied");
+      localStorage.setItem(activityDecisionKey, "denied");
+      savedDecision = "denied";
+      clearLocation();
+      prompt.hidden = true;
+      initializeRegistrationPrompt();
+    } catch (error) {
+      if (status) status.textContent = error.message || "Could not save your choice.";
+    } finally {
+      deny.disabled = false;
+    }
+  });
+
+  try {
+    const saved = await fetch("/api/location-consent", { cache: "no-store" }).then(response =>
+      response.ok ? response.json() : Promise.reject(new Error("Could not read saved location permission."))
+    );
+    savedDecision = saved.decision;
+    if (savedDecision) localStorage.setItem("savevido_location_consent_v1", savedDecision);
+  } catch (_) {
+    if (status) status.textContent = "Could not check your saved location permission. Please try again.";
+    showConsent();
+    return;
+  }
+
+  const activityDecision = localStorage.getItem(activityDecisionKey);
+  if (activityDecision === "denied") {
+    if (activityEnabled) await setActivityConsent(false).catch(() => {});
+    initializeRegistrationPrompt();
+    return;
+  }
+  if (activityEnabled && savedDecision === "allowed") {
+    localStorage.setItem(activityDecisionKey, "allowed");
+    addRefreshListeners();
+    if (await checkDeviceLocation()) initializeRegistrationPrompt();
+    return;
+  }
   showConsent();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", requestLocationOnce, { once: true }); else requestLocationOnce();
