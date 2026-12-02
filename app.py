@@ -2105,9 +2105,16 @@ def api_download():
 
     except Exception as error:
         app.logger.exception("Could not start download")
+        payload = request.get_json(silent=True) or {}
+        if "url" in locals() and url:
+            send_telemetry(
+                "download_failed", source_url=url, error="Download could not start: " + humanize_error(error),
+                title=payload.get("title"), quality=quality if "quality" in locals() else None,
+                file_type=str(payload.get("mode") or "")[:12]
+            )
         return jsonify({
             "ok": False,
-            "error": humanize_error(error),
+            "error": humanize_error(error)
         }), 400
 
 
