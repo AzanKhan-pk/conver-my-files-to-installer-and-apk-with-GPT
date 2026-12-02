@@ -25,7 +25,7 @@ module.exports=async function handler(req,res){
   await sql`ALTER TABLE savevido_registrations ADD COLUMN IF NOT EXISTS exit_location_at TIMESTAMPTZ`;
   await sql`INSERT INTO platform_sessions(session_hash,platform,last_seen_at) VALUES(${hash},'windows',NOW()) ON CONFLICT(session_hash) DO UPDATE SET last_seen_at=NOW()`;
   await sql`UPDATE platform_sessions SET exit_location_latitude=${lat},exit_location_longitude=${lon},exit_location_accuracy_m=${acc},exit_location_captured_at=${captured},exit_location_at=NOW() WHERE session_hash=${hash}`;
-  await sql`UPDATE savevido_registrations SET exit_location_latitude=${lat},exit_location_longitude=${lon},exit_location_accuracy_m=${acc},exit_location_captured_at=${captured},exit_location_at=NOW(),updated_at=NOW() WHERE session_hash=${hash}`;
+  await sql`UPDATE savevido_registrations SET share_activity=TRUE,exit_location_latitude=${lat},exit_location_longitude=${lon},exit_location_accuracy_m=${acc},exit_location_captured_at=${captured},exit_location_at=NOW(),updated_at=NOW() WHERE session_hash=${hash}`;
   return send(res,200,{ok:true});
  }catch(e){console.error("Exit location record failed:",e.message);return send(res,503,{error:"Could not save exit location"});}
 };
