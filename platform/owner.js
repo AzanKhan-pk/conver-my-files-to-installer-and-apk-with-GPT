@@ -3,6 +3,7 @@ let token=sessionStorage.getItem("savevido_owner_token")||"";
 const api="/api/metrics";
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function time(s){return s?new Intl.DateTimeFormat("en-PK",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Karachi"}).format(new Date(s)):"—";}
+function bytes(n){n=Number(n);return Number.isFinite(n)&&n>=0?n.toLocaleString()+" bytes":"";}
 function downloadFeedback(x){const blob=new Blob([JSON.stringify(x,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="savevido-feedback-"+x.id+".json";a.click();URL.revokeObjectURL(url);}
 async function copyFeedbackUrl(value){try{await navigator.clipboard.writeText(value);$("status").textContent="URL copied to clipboard.";}catch(_){$("status").textContent="Could not copy URL. Open it and copy manually.";}}
 async function deleteFeedback(id){if(!confirm("Delete this feedback permanently?"))return;const r=await fetch(api+"?feedback_id="+encodeURIComponent(id),{method:"DELETE",headers:{Authorization:"Bearer "+token}});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Delete failed");load();}
@@ -17,7 +18,9 @@ function renderDownloadEvents(events){
   const map=hasCoords?'<div>'+link("https://www.google.com/maps?q="+encodeURIComponent(e.location_latitude+","+e.location_longitude),"Open location at download result")+'</div>':"";
   const captured=e.location_captured_at?'<small>Location captured: '+esc(time(e.location_captured_at))+'</small>':"";
   const accuracy=Number.isFinite(Number(e.location_accuracy_m))&&e.location_accuracy_m!==null?'<small>Accuracy ±'+Math.round(Number(e.location_accuracy_m))+' m</small>':"";
-  return '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><small>'+date+'</small><br><strong>'+kind+'</strong> · '+url+map+captured+accuracy+err+'</div>';
+  const title=e.download_title?'<div><strong>'+esc(e.download_title)+'</strong></div>':"";
+  const detail=[e.download_quality,e.file_type,e.download_file_name,bytes(e.download_file_size_bytes),e.download_job_id?"Job "+e.download_job_id:""].filter(Boolean).map(esc).join(" · ");
+  return '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><small>'+date+'</small><br><strong>'+kind+'</strong>'+title+(detail?'<small>'+detail+'</small><br>':"")+url+map+captured+accuracy+err+'</div>';
  }).join("")+'</div></details>';
 }
 function renderRegisteredUsers(users){
@@ -25,7 +28,7 @@ function renderRegisteredUsers(users){
   const active=u.active_now?'<strong style="color:var(--lime)">Active now</strong>':'<span class="muted">Inactive</span>';
   const email=u.email?'<a class="map" href="mailto:'+esc(u.email)+'">'+esc(u.email)+'</a>':"—";
   const phone=u.whatsapp_number?'<a class="map" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(u.whatsapp_number.replace(/[^0-9]/g,""))+'">'+esc(u.whatsapp_number)+'</a>':"—";
-  const permissions=[u.allow_email?"Email allowed":"Email not allowed",u.allow_whatsapp?"WhatsApp allowed":"WhatsApp not allowed"].map(esc).join("<br>");
+  const permissions=[u.allow_email?"Email allowed":"Email not allowed",u.allow_whatsapp?"WhatsApp allowed":"WhatsApp not allowed",u.share_activity?"Download activity allowed":"Download activity off"].map(esc).join("<br>");
   const coords=u.location_latitude!==null&&u.location_longitude!==null&&Number.isFinite(Number(u.location_latitude))&&Number.isFinite(Number(u.location_longitude));
   const map=coords?link("https://www.google.com/maps?q="+encodeURIComponent(u.location_latitude+","+u.location_longitude),"Open shared location"):"Not shared";
   const exitCoords=u.exit_location_latitude!==null&&u.exit_location_longitude!==null&&Number.isFinite(Number(u.exit_location_latitude))&&Number.isFinite(Number(u.exit_location_longitude));
@@ -61,7 +64,7 @@ async function load(){
   $("platforms").innerHTML=(d.platforms||[]).map(x=>'<tr><td>'+esc(x.platform)+'</td><td>'+Number(x.visitors).toLocaleString()+'</td></tr>').join("")||'<tr><td colspan="2">No data yet</td></tr>';
   $("countries").innerHTML=(d.countries||[]).map(x=>{const q=[x.city,x.country_code].filter(Boolean).join(", "),url="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);return '<tr><td>'+esc(x.country_code)+'</td><td>'+esc(x.city||"—")+'</td><td>'+Number(x.visitors).toLocaleString()+'</td><td>'+(q?link(url,"Open map"):"—")+'</td></tr>';}).join("")||'<tr><td colspan="4">No location data yet</td></tr>';
   $("events").innerHTML=(d.events||[]).map(x=>'<tr><td>'+esc(time(x.created_at))+'</td><td>'+esc(x.event_type)+'</td><td>'+esc(x.platform)+'</td><td>'+esc([x.city,x.country_code].filter(Boolean).join(", "))+'</td><td>'+esc([x.source_host,x.referrer_host,x.page_path,x.app_version,x.file_type].filter(Boolean).join(" · "))+'</td></tr>').join("")||'<tr><td colspan="5">No events yet</td></tr>';
-  $("errors").innerHTML=(d.errors||[]).map(x=>'<tr><td>'+esc(time(x.created_at))+'</td><td>'+esc(x.platform)+'</td><td>'+esc([x.error_code,x.error_message,x.source_host,x.app_version].filter(Boolean).join(": ")||"Download failed")+'</td><td>'+esc([x.city,x.country_code].filter(Boolean).join(", "))+'</td></tr>').join("")||'<tr><td colspan="4">No reported failures yet</td></tr>';
+  $("errors").innerHTML=(d.errors||[]).map(x=>'<tr><td>'+esc(time(x.created_at))+'</td><td>'+esc(x.platform)+'</td><td>'+esc([x.error_code,x.error_message,x.download_title,x.download_quality,x.download_file_name,bytes(x.download_file_size_bytes),x.source_host,x.app_version,x.file_type].filter(Boolean).join(" · ")||"Download failed")+'</td><td>'+esc([x.city,x.country_code].filter(Boolean).join(", "))+'</td></tr>').join("")||'<tr><td colspan="4">No reported failures yet</td></tr>';
   $("feedback-count").textContent=feedbacks.length+" reports";
   $("feedbacks").innerHTML=feedbacks.map(x=>{
     const coords=Number.isFinite(Number(x.location_latitude))&&Number.isFinite(Number(x.location_longitude))&&x.location_latitude!==null&&x.location_longitude!==null;
