@@ -2094,7 +2094,7 @@ def api_download():
 
         browser_cookies = requested_browser_session(payload, url)
         job_id = new_download_job(url, mode, quality)
-        update_job(job_id, browser_cookies=browser_cookies)
+        update_job(job_id, browser_cookies=browser_cookies, title=str(payload.get("title") or "")[:300])
 
         threading.Thread(
             target=run_download_job,
