@@ -9,8 +9,8 @@ android {
         applicationId = "com.azankhan.savevido.mobile"
         minSdk = 23
         targetSdk = 35
-        versionCode = 301
-        versionName = "1.0.300"
+        versionCode = 302
+        versionName = "1.0.301"
     }
     buildTypes {
         debug { }
