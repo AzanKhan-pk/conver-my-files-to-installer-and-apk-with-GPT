@@ -475,7 +475,7 @@ async function downloadMedia() {
     const response = await fetch("/api/download", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: media.url, mode: media.mode, quality: media.quality, ...getImageSessionOptions() })
+      body: JSON.stringify({ url: media.url, title: media.title, mode: media.mode, quality: media.quality, ...getImageSessionOptions() })
     });
     const data = await response.json();
     if (!response.ok || !data.ok || !data.job_id) {
@@ -629,6 +629,7 @@ async function monitorDownload(jobId, panel, media) {
       setDownloadProgressMessage(panel, "Download paused.");
       showPausedControls(panel);
     } else if (job.status === "network_error") {
+      await refreshLocationForDownloadOutcome();
       setDownloadProgressMessage(panel, "Network issue. Waiting to reconnect...", true);
       showPausedControls(panel);
       await new Promise(resolve => setTimeout(resolve, 5000));
