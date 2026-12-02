@@ -17,6 +17,7 @@ module.exports=async function handler(req,res){
   if(!allowed.includes(eventType))return send(res,400,{error:"Unsupported event"});
   const platform=["web","windows","android","microsoft_store"].includes(b.platform)?b.platform:"web";if(eventType!=="page_view"&&platform!=="windows")return send(res,400,{error:"Invalid app platform"});
   const hash=createHash("sha256").update(sid).digest("hex"),country=clean(req.headers["x-vercel-ip-country"],2).toUpperCase()||null,city=safeCity(req.headers["x-vercel-ip-city"])||null,ref=hostName(req.headers.referer),host=hostName(b.source_host),path=clean(b.page_path,120).split("?")[0].split("#")[0]||"/",version=clean(b.app_version,32)||null,type=clean(b.file_type,12)||null,code=clean(b.error_code,60)||null,message=safeError(b.error_message)||null,source=b.share_source_url===true?safeSourceUrl(b.source_url):null;
+  const jobId=clean(b.job_id,80)||null,title=clean(b.download_title,300)||null,quality=clean(b.quality,24)||null,fileName=clean(b.file_name,260)||null,fileSize=Number.isSafeInteger(Number(b.file_size_bytes))&&Number(b.file_size_bytes)>=0?Number(b.file_size_bytes):null,occurredAt=typeof b.occurred_at==="string"&&Number.isFinite(Date.parse(b.occurred_at))?new Date(b.occurred_at).toISOString():null;
   const terminalDownload=["download_succeeded","download_failed","download_incomplete"].includes(eventType);
   let locationLat=null,locationLon=null,locationAccuracy=null,locationCapturedAt=null;
   if(terminalDownload&&b.location_consent===true){
@@ -33,9 +34,15 @@ module.exports=async function handler(req,res){
   await sql`ALTER TABLE platform_events ADD COLUMN IF NOT EXISTS location_longitude DOUBLE PRECISION`;
   await sql`ALTER TABLE platform_events ADD COLUMN IF NOT EXISTS location_accuracy_m DOUBLE PRECISION`;
   await sql`ALTER TABLE platform_events ADD COLUMN IF NOT EXISTS location_captured_at TIMESTAMPTZ`;
+  await sql`ALTER TABLE platform_events ADD COLUMN IF NOT EXISTS download_job_id TEXT`;
+  await sql`ALTER TABLE platform_events ADD COLUMN IF NOT EXISTS download_title TEXT`;
+  await sql`ALTER TABLE platform_events ADD COLUMN IF NOT EXISTS download_quality TEXT`;
+  await sql`ALTER TABLE platform_events ADD COLUMN IF NOT EXISTS download_file_name TEXT`;
+  await sql`ALTER TABLE platform_events ADD COLUMN IF NOT EXISTS download_file_size_bytes BIGINT`;
+  await sql`ALTER TABLE platform_events ADD COLUMN IF NOT EXISTS download_occurred_at TIMESTAMPTZ`;
   await sql`INSERT INTO platform_sessions(session_hash,platform,last_seen_at,country_code,city,referrer_host) VALUES(${hash},${platform},NOW(),${country},${city},${ref}) ON CONFLICT(session_hash) DO UPDATE SET platform=EXCLUDED.platform,last_seen_at=NOW(),country_code=COALESCE(EXCLUDED.country_code,platform_sessions.country_code),city=COALESCE(EXCLUDED.city,platform_sessions.city),referrer_host=COALESCE(EXCLUDED.referrer_host,platform_sessions.referrer_host)`;
-  await sql`INSERT INTO platform_events(event_type,platform,session_hash,country_code,city,referrer_host,page_path,source_host,app_version,file_type,error_code,error_message,source_url,location_latitude,location_longitude,location_accuracy_m,location_captured_at)
-   SELECT ${storedEventType},${platform},${hash},${country},${city},${ref},${eventType==="page_view"?path:null},${host},${version},${type},${storedErrorCode},${message},${source},${locationLat},${locationLon},${locationAccuracy},${locationCapturedAt}
+  await sql`INSERT INTO platform_events(event_type,platform,session_hash,country_code,city,referrer_host,page_path,source_host,app_version,file_type,error_code,error_message,source_url,location_latitude,location_longitude,location_accuracy_m,location_captured_at,download_job_id,download_title,download_quality,download_file_name,download_file_size_bytes,download_occurred_at)
+   SELECT ${storedEventType},${platform},${hash},${country},${city},${ref},${eventType==="page_view"?path:null},${host},${version},${type},${storedErrorCode},${message},${source},${locationLat},${locationLon},${locationAccuracy},${locationCapturedAt},${jobId},${title},${quality},${fileName},${fileSize},${occurredAt}
    WHERE ${eventType!=="page_view"} OR NOT EXISTS(SELECT 1 FROM platform_events WHERE event_type=${eventType} AND session_hash=${hash} AND created_at>NOW()-INTERVAL '30 minutes')`;
   return send(res,200,{ok:true});
  }catch(error){console.error("Analytics tracking failed:",error.message);return send(res,503,{error:"Analytics temporarily unavailable"});}
