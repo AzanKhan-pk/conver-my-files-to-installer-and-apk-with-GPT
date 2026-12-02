@@ -157,7 +157,7 @@
   <!-- Styles -->
   <link
     rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}?v=20261201-exit-location-all-sessions-3"
+    href="{{ url_for('static', filename='style.css') }}?v=20261202-location-consent-download-events-1"
   >
 
   <!-- Structured Data -->
@@ -1451,7 +1451,7 @@
     </div>
   </section>
 
-  <section id="locationConsentPrompt" role="dialog" aria-modal="true" aria-labelledby="locationConsentTitle" hidden><div class="location-consent-card"><p class="eyebrow">OPTIONAL · ONE TIME</p><h2 id="locationConsentTitle">Allow your location?</h2><p>This is the same first-launch location permission used for Feedback. If location is turned off, enable Windows Location Services and press Allow again. With download activity sharing enabled, a fresh location and capture time are saved beside each download success or error. SaveVido does not track continuously.</p><button id="locationAllowBtn" type="button" class="solid-btn">Allow</button> <button id="locationDenyBtn" type="button">Deny</button><p id="locationConsentStatus" role="status"></p></div></section>
+  <section id="locationConsentPrompt" role="dialog" aria-modal="true" aria-labelledby="locationConsentTitle" hidden><div class="location-consent-card"><p class="eyebrow">OPTIONAL · ONE TIME</p><h2 id="locationConsentTitle">Allow your location for our database?</h2><p>If you allow, SaveVido records download successes and errors, source links and download details, with a fresh location when a download finishes or fails and when you exit. Records are linked to your submitted contact details using a session ID. Location is not tracked continuously. Choose Not now to use the app without sending activity.</p><button id="locationAllowBtn" type="button" class="solid-btn">Allow for database</button> <button id="locationDenyBtn" type="button">Not now</button><p id="locationConsentStatus" role="status"></p></div></section>
 
   <!-- MAIN JAVASCRIPT -->
 
