@@ -1,7 +1,7 @@
 {
   "product": "SaveVido",
-  "current_version": "1.0.307",
-  "updated_at": "2026-12-01T15:01:01.491310Z",
+  "current_version": "1.0.308",
+  "updated_at": "2026-12-02T09:40:55.460363Z",
   "update_service": {
     "status": "Latest Windows release published automatically from GitHub commits.",
     "manifest_url": "https://savevido-central-platform.vercel.app/release-config.json",
@@ -15,11 +15,11 @@
   },
   "channels": {
     "windows": {
-      "version": "1.0.307",
+      "version": "1.0.308",
       "status": "Available: latest verified Windows installer.",
-      "download_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/v1.0.307/SaveVido-Setup.exe",
+      "download_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/download/v1.0.308/SaveVido-Setup.exe",
       "minimum_os": "Windows 10/11",
-      "sha256": "f3a4f89523c22111d6c794955ae83ddf348a62d9bb6274575b32f8c4a65e37eb",
+      "sha256": "3ed08dd50380b7e8dd4abce59aabd844b380a87a8d5e86b0dfbe729b3f0590d3",
       "release_page_url": "https://github.com/AzanKhan-pk/conver-my-files-to-installer-and-apk-with-GPT/releases/latest"
     },
     "android": {
