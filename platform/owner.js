@@ -11,7 +11,7 @@ function link(url,label){return url?'<a class="map" target="_blank" rel="noopene
 function renderDownloadEvents(events){
  if(!events||!events.length)return '<span class="muted">No download activity shared.</span>';
  return '<details><summary>'+events.length+' recent events</summary><div style="min-width:240px;max-width:560px">'+events.map(function(e){
-  const kind=esc(String(e.event_type||"").replaceAll("_"," ")),date=esc(time(e.created_at));
+  const kind=esc(String(e.event_type||"").replaceAll("_"," ")),date=esc(time(e.download_occurred_at||e.created_at));
   const url=e.source_url?link(e.source_url,"Open source URL"):esc(e.source_host||"Source not shared");
   const err=e.error_message?'<div style="white-space:pre-wrap;color:#ffb4a9">'+esc(e.error_code||"Error")+': '+esc(e.error_message)+'</div>':"";
   const hasCoords=e.location_latitude!==null&&e.location_longitude!==null&&Number.isFinite(Number(e.location_latitude))&&Number.isFinite(Number(e.location_longitude));
