@@ -435,6 +435,7 @@ fetchButton.addEventListener("click", async () => {
       setStatus(`${currentVideo.platform} media found.`, "success");
     }
   } catch (error) {
+    await refreshLocationForDownloadOutcome();
     resultBox.hidden = true;
     const message = error.message || "Something went wrong.";
     const needsLogin = /login|log in|sign.?in|authentication|cookies required|private video|not authorized/i.test(message);
@@ -491,6 +492,7 @@ async function downloadMedia() {
       disableDownloadControls(panel);
     });
   } catch (error) {
+    await refreshLocationForDownloadOutcome();
     console.error("Download start error:", error);
     const message = error.message || "Download failed.";
     const needsLogin = /login|log in|sign.?in|authentication|cookies required|private video|not authorized/i.test(message);
