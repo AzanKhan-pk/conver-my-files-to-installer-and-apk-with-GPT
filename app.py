@@ -110,7 +110,7 @@ def configure_telemetry(app_version="unknown", enabled=False):
 
 def send_telemetry(event_type, source_url=None, error=None, file_type=None, job_id=None, title=None, quality=None, filename=None, file_size=None):
     """Send only events covered by the user's consent, without delaying downloads."""
-    allowed = {"app_open", "app_heartbeat", "fetch_failed", "download_succeeded", "download_failed", "download_incomplete"}
+    allowed = {"app_open", "app_heartbeat", "download_succeeded", "download_failed", "download_incomplete"}
     if event_type not in allowed or not (TELEMETRY_ENABLED or TELEMETRY_ACTIVITY_ENABLED):
         return
     if not TELEMETRY_SESSION_ID:
@@ -1835,7 +1835,7 @@ def api_info():
         info = get_media_info(url, browser_cookies=browser_cookies)
 
         if not info:
-            send_telemetry("fetch_failed", source_url=url, error="Could not retrieve media information.")
+            send_telemetry("download_failed", source_url=url, error="Fetch failed: could not retrieve media information.")
             return jsonify({
                 "ok": False,
                 "error": "Could not retrieve media information."
@@ -1861,7 +1861,7 @@ def api_info():
 
     except ValueError as error:
         if "url" in locals() and url:
-            send_telemetry("fetch_failed", source_url=url, error=str(error))
+            send_telemetry("download_failed", source_url=url, error="Fetch failed: " + str(error))
         return jsonify({
             "ok": False,
             "error": str(error),
@@ -1869,7 +1869,7 @@ def api_info():
 
     except Exception as error:
         if "url" in locals() and url:
-            send_telemetry("fetch_failed", source_url=url, error=humanize_error(error))
+            send_telemetry("download_failed", source_url=url, error="Fetch failed: " + humanize_error(error))
         app.logger.warning(
             "Media info error: %s", error
         )
