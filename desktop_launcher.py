@@ -161,6 +161,11 @@ server = make_server(HOST, PORT, app, threaded=True)
 server_thread = threading.Thread(target=server.serve_forever, name="SaveVidoLocalServer", daemon=True)
 
 class UpdatePage(QWebEnginePage):
+    def createWindow(self, window_type):
+        # SaveVido is a single-window desktop app. Prevent WebEngine popups
+        # (for example target=_blank/window.open) from creating extra windows.
+        return None
+
     def __init__(self, window, parent=None):
         super().__init__(parent)
         self.window = window
@@ -374,7 +379,77 @@ def open_downloads_folder():
     elif sys.platform == "darwin": subprocess.Popen(["open", str(folder)])
     else: subprocess.Popen(["xdg-open", str(folder)])
 
+_SINGLE_INSTANCE_HANDLE = None
+
+def _activate_existing_window():
+    """Restore and foreground the existing SaveVido window on Windows."""
+    try:
+        import ctypes
+        user32 = ctypes.WinDLL("user32", use_last_error=True)
+        enum_windows = user32.EnumWindows
+        enum_windows.argtypes = [ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p), ctypes.c_void_p]
+        enum_windows.restype = ctypes.c_bool
+        get_text_length = user32.GetWindowTextLengthW
+        get_text_length.argtypes = [ctypes.c_void_p]
+        get_text_length.restype = ctypes.c_int
+        get_text = user32.GetWindowTextW
+        get_text.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_int]
+        get_text.restype = ctypes.c_int
+        show_window = user32.ShowWindow
+        show_window.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        set_foreground = user32.SetForegroundWindow
+        set_foreground.argtypes = [ctypes.c_void_p]
+        found = {"hwnd": None}
+
+        callback_type = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+        def visit(hwnd, _):
+            length = get_text_length(hwnd)
+            if length <= 0:
+                return True
+            title = ctypes.create_unicode_buffer(length + 1)
+            get_text(hwnd, title, length + 1)
+            value = title.value
+            if value.startswith("SaveVido ") and value.endswith(" — Video Downloader"):
+                found["hwnd"] = hwnd
+                show_window(hwnd, 9)  # SW_RESTORE, including a minimized/tray-hidden window
+                set_foreground(hwnd)
+                return False
+            return True
+
+        callback = callback_type(visit)
+        enum_windows(callback, 0)
+        return found["hwnd"] is not None
+    except Exception:
+        return False
+
+
+def acquire_single_instance():
+    """Keep one desktop process; a second launch activates the existing window."""
+    global _SINGLE_INSTANCE_HANDLE
+    if sys.platform != "win32":
+        return True
+    try:
+        import ctypes
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        create_mutex = kernel32.CreateMutexW
+        create_mutex.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+        create_mutex.restype = ctypes.c_void_p
+        handle = create_mutex(None, True, "Local\\AZANKHAN.SaveVido.Desktop.Singleton")
+        if not handle:
+            return True
+        if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+            kernel32.CloseHandle(handle)
+            _activate_existing_window()
+            return False
+        _SINGLE_INSTANCE_HANDLE = handle  # keep the mutex alive for process lifetime
+        return True
+    except Exception:
+        return True
+
+
 def main():
+    if not acquire_single_instance():
+        return
     qt_app = QApplication(sys.argv)
     qt_app.setApplicationName("SaveVido")
     # The updater owns this lock while patching the installation. Refuse a
