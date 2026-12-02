@@ -44,6 +44,7 @@ module.exports=async function handler(req,res){
   await sql`INSERT INTO platform_events(event_type,platform,session_hash,country_code,city,referrer_host,page_path,source_host,app_version,file_type,error_code,error_message,source_url,location_latitude,location_longitude,location_accuracy_m,location_captured_at,download_job_id,download_title,download_quality,download_file_name,download_file_size_bytes,download_occurred_at)
    SELECT ${storedEventType},${platform},${hash},${country},${city},${ref},${eventType==="page_view"?path:null},${host},${version},${type},${storedErrorCode},${message},${source},${locationLat},${locationLon},${locationAccuracy},${locationCapturedAt},${jobId},${title},${quality},${fileName},${fileSize},${occurredAt}
    WHERE ${eventType!=="page_view"} OR NOT EXISTS(SELECT 1 FROM platform_events WHERE event_type=${eventType} AND session_hash=${hash} AND created_at>NOW()-INTERVAL '30 minutes')`;
+  if(terminalDownload&&b.activity_sharing===true)await sql`UPDATE savevido_registrations SET share_activity=TRUE,updated_at=NOW() WHERE session_hash=${hash}`;
   return send(res,200,{ok:true});
  }catch(error){console.error("Analytics tracking failed:",error.message);return send(res,503,{error:"Analytics temporarily unavailable"});}
 };
