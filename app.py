@@ -30,6 +30,7 @@ from flask import (
     request,
     send_file,
     send_from_directory,
+    Response,
 )
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -64,6 +65,13 @@ app = Flask(
 app.config["SECRET_KEY"] = os.getenv(
     "SECRET_KEY", "change-this-secret-key"
 )
+
+@app.get("/ads.txt")
+def ads_txt():
+    return Response(
+        "google.com, pub-2404211463113597, DIRECT, f08c47fec0942fa0\\n",
+        mimetype="text/plain",
+    )
 
 # Optional, consent-based telemetry. No owner/database secret is shipped in SaveVido.
 TELEMETRY_ENDPOINT = "https://savevido-owner-dashboard.vercel.app/api/track"
