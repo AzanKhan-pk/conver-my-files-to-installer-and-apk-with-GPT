@@ -69,7 +69,7 @@ app.config["SECRET_KEY"] = os.getenv(
 @app.get("/ads.txt")
 def ads_txt():
     return Response(
-        "google.com, pub-2404211463113597, DIRECT, f08c47fec0942fa0\\n",
+        "google.com, pub-2404211463113597, DIRECT, f08c47fec0942fa0\n",
         mimetype="text/plain",
     )
 
