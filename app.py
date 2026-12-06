@@ -1533,11 +1533,9 @@ def run_download_job(job_id):
         title = info.get("title") or "video"
         update_job(job_id, title=title)
 
-        # Do not reopen the browser database during download if public metadata
-        # was successfully fetched without cookies. Reuse cookies only if the
-        # metadata request genuinely needed the authorized session.
-        # YouTube may expose public metadata without a session but require the
-        # user's authorized browser session for the actual media requests.
+        # Avoid reopening the browser database for ordinary public downloads.
+        # YouTube can expose metadata anonymously but require the user's
+        # explicitly authorized browser session for actual media requests.
         # If the user explicitly enabled browser cookies, keep using them for
         # YouTube downloads even when the metadata request succeeded anonymously.
         use_download_cookies = bool(
