@@ -1533,15 +1533,10 @@ def run_download_job(job_id):
         title = info.get("title") or "video"
         update_job(job_id, title=title)
 
-        # Avoid reopening the browser database for ordinary public downloads.
-        # YouTube can expose metadata anonymously but require the user's
-        # explicitly authorized browser session for actual media requests.
-        # If the user explicitly enabled browser cookies, keep using them for
-        # YouTube downloads even when the metadata request succeeded anonymously.
-        use_download_cookies = bool(
-            browser_cookies
-            and (cookie_session_used or platform_for(url) == "YouTube")
-        )
+        # Only use browser cookies when metadata extraction explicitly needed
+        # the authorized session. Public videos that fetched metadata without
+        # cookies must download anonymously, avoiding locked Chrome databases.
+        use_download_cookies = bool(browser_cookies and cookie_session_used)
         options = base_ydl_options(
             browser_cookies=browser_cookies if use_download_cookies else None
         )
