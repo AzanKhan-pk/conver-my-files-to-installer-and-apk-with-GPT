@@ -1848,11 +1848,6 @@ def privacy():
     return render_template("privacy.html")
 
 
-@app.route("/ads.txt")
-def ads_txt():
-    return send_from_directory(BASE_DIR, "ads.txt")
-
-
 @app.route("/manifest.json")
 def manifest():
     return send_from_directory(
