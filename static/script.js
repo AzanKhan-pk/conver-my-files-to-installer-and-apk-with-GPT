@@ -25,6 +25,25 @@ let currentVideo = null;
 let currentImages = null;
 let currentImagePlatform = "";
 
+const BROWSER_SESSION_PREF_KEY = "savevidoUseBrowserSession";
+
+function syncBrowserSessionControls() {
+  const enabled = Boolean(useBrowserSession?.checked);
+  if (browserChoiceWrap) browserChoiceWrap.hidden = !enabled;
+  if (browserProfileWrap) browserProfileWrap.hidden = !enabled;
+}
+
+// Restore only a choice the user explicitly made earlier. New installs remain
+// opt-in: browser login cookies are sensitive account credentials.
+try {
+  if (useBrowserSession && localStorage.getItem(BROWSER_SESSION_PREF_KEY) === "true") {
+    useBrowserSession.checked = true;
+  }
+} catch (_) {
+  // Continue with the safe default (cookies disabled) if storage is unavailable.
+}
+syncBrowserSessionControls();
+
 function getImageSessionOptions() {
   return {
     use_browser_session: Boolean(useBrowserSession?.checked),
@@ -34,11 +53,16 @@ function getImageSessionOptions() {
 }
 
 useBrowserSession?.addEventListener("change", () => {
-  if (browserChoiceWrap) browserChoiceWrap.hidden = !useBrowserSession.checked;
-  if (browserProfileWrap) browserProfileWrap.hidden = !useBrowserSession.checked;
-  if (useBrowserSession.checked) {
+  const enabled = Boolean(useBrowserSession.checked);
+  try {
+    localStorage.setItem(BROWSER_SESSION_PREF_KEY, enabled ? "true" : "false");
+  } catch (_) {
+    // The current checkbox choice still applies for this session.
+  }
+  syncBrowserSessionControls();
+  if (enabled) {
     setStatus(
-      "SaveVido will try public media without cookies first and read your selected browser profile only if sign-in is required. This stays local to this desktop app.",
+      "Your selected browser session is enabled for supported requests. Cookies stay on this device and are not uploaded. Only use your own authorized account.",
       "success"
     );
   }
