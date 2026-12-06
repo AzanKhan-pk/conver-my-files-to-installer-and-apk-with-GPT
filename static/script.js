@@ -793,11 +793,100 @@ function closeRegistrationPrompt(){if(registrationPrompt)registrationPrompt.hidd
 function showRegistrationPrompt(edit=false){if(!registrationPrompt)return;registrationPrompt.hidden=false;document.body.classList.add("registration-open");if(registrationConfirm)registrationConfirm.hidden=edit;if(registrationForm)registrationForm.hidden=!edit;if(edit){const s=getSavedRegistration()||{};$("#registrationName").value=s.name||"";$("#registrationEmail").value=s.email||"";$("#registrationWhatsapp").value=s.whatsapp||"";$("#registrationEmailUpdates").checked=!!s.allowEmail;$("#registrationWhatsappUpdates").checked=!!s.allowWhatsapp;}setRegistrationStatus("");}
 window.openSaveVidoRegistration=()=>showRegistrationPrompt(true);
 $("#registrationCloseBtn")?.addEventListener("click",closeRegistrationPrompt);
-async function initializeRegistrationPrompt(){if(!new URLSearchParams(window.location.search).has("desktop"))return;const params=new URLSearchParams(window.location.search),s=getSavedRegistration();if(params.has("openRegistration")){showRegistrationPrompt(true);return;}if(s&&s.submittedAt)return;showRegistrationPrompt(true);}
+async function initializeRegistrationPrompt(){
+  if(!new URLSearchParams(window.location.search).has("desktop")) return;
+  const params = new URLSearchParams(window.location.search);
+  if(params.has("openRegistration")) { showRegistrationPrompt(true); return; }
+  try {
+    const response = await fetch("/api/registration-state", { cache: "no-store" });
+    const data = await response.json();
+    if(response.ok && data.ok && data.registration && data.registration.submitted_at) {
+      const remoteSaved = data.registration;
+      const saved = {
+        name: remoteSaved.name || "",
+        email: remoteSaved.email || "",
+        whatsapp: remoteSaved.whatsapp || "",
+        allowEmail: remoteSaved.allowEmail === true,
+        allowWhatsapp: remoteSaved.allowWhatsapp === true,
+        submittedAt: Date.parse(remoteSaved.submitted_at) || Date.now()
+      };
+      localStorage.setItem(REGISTRATION_STORAGE_KEY, JSON.stringify(saved));
+      closeRegistrationPrompt();
+      return;
+    }
+  } catch (_) {
+    // Fall back to WebEngine storage if the local status endpoint is unavailable.
+  }
+  const saved = getSavedRegistration();
+  if(saved && saved.submittedAt) {
+    // Migrate older installs to durable app-data storage.
+    fetch("/api/registration-state", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nickname: saved.name, email: saved.email, whatsapp: saved.whatsapp,
+        allow_email: !!saved.allowEmail, allow_whatsapp: !!saved.allowWhatsapp
+      })
+    }).catch(() => {});
+    closeRegistrationPrompt();
+    return;
+  }
+  showRegistrationPrompt(true);
+}
 $("#registrationSkipBtn")?.addEventListener("click",closeRegistrationPrompt);
 $("#registrationEditBtn")?.addEventListener("click",()=>showRegistrationPrompt(true));
 $("#registrationConfirmBtn")?.addEventListener("click",async()=>{const s=getSavedRegistration();if(!s)return showRegistrationPrompt(true);await submitRegistrationData(s,false,true);});
-async function submitRegistrationData(data,updateLocation=true,confirmOnly=false){const button=$("#registrationSubmitBtn");if(button)button.disabled=true;setRegistrationStatus(confirmOnly?"Confirming your details…":"Submitting your details securely…");try{const sr=await fetch("/api/client-session",{cache:"no-store"}),sd=await sr.json();if(!sr.ok||!sd.session_id)throw new Error("Could not create a local session. Please try again.");const body={session_id:sd.session_id,nickname:data.name,email:data.email,whatsapp_number:data.whatsapp,allow_email:!!data.allowEmail,allow_whatsapp:!!data.allowWhatsapp,share_activity:!!data.shareActivity,update_location:false,location_consent:false};const response=await fetch(registrationEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Could not save your details.");const cr=await fetch("/api/download-activity-consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({enabled:!!data.shareActivity})}),cd=await cr.json();if(!cr.ok||!cd.ok)throw new Error("Details saved, but the activity preference could not be applied. Please submit again.");localStorage.setItem("savevido_activity_sharing_enabled_v1",data.shareActivity?"true":"false");const previous=getSavedRegistration()||{},saved={...data,submittedAt:Date.now(),locationShared:updateLocation?!!body.location_consent:!!previous.locationShared,sessionId:sd.session_id,location:previous.location||null};localStorage.setItem(REGISTRATION_STORAGE_KEY,JSON.stringify(saved));closeRegistrationPrompt();}catch(e){setRegistrationStatus(e.message||"Could not submit your details.",true);}finally{if(button)button.disabled=false;}}
+async function submitRegistrationData(data,updateLocation=true,confirmOnly=false){
+  const button = $("#registrationSubmitBtn");
+  if(button) button.disabled = true;
+  setRegistrationStatus(confirmOnly ? "Confirming your details…" : "Submitting your details securely…");
+  try {
+    const sr = await fetch("/api/client-session", { cache: "no-store" });
+    const sd = await sr.json();
+    if(!sr.ok || !sd.session_id) throw new Error("Could not create a local session. Please try again.");
+    localStorage.setItem("savevido_client_session_v1", sd.session_id);
+    const body = {
+      session_id: sd.session_id, nickname: data.name, email: data.email,
+      whatsapp_number: data.whatsapp, allow_email: !!data.allowEmail,
+      allow_whatsapp: !!data.allowWhatsapp, share_activity: !!data.shareActivity,
+      update_location: false, location_consent: false
+    };
+    const response = await fetch(registrationEndpoint, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    });
+    const result = await response.json();
+    if(!response.ok || !result.ok) throw new Error(result.error || "Could not save your details.");
+
+    const cr = await fetch("/api/download-activity-consent", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled: !!data.shareActivity })
+    });
+    const cd = await cr.json();
+    if(!cr.ok || !cd.ok) throw new Error("Details were sent, but the activity preference could not be applied. Please try again.");
+
+    const localResponse = await fetch("/api/registration-state", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nickname: data.name, email: data.email, whatsapp: data.whatsapp,
+        allow_email: !!data.allowEmail, allow_whatsapp: !!data.allowWhatsapp
+      })
+    });
+    const localResult = await localResponse.json();
+    if(!localResponse.ok || !localResult.ok) throw new Error(localResult.error || "Your details reached the database, but could not be remembered on this device.");
+
+    localStorage.setItem("savevido_activity_sharing_enabled_v1", data.shareActivity ? "true" : "false");
+    const previous = getSavedRegistration() || {};
+    const saved = {
+      ...data, submittedAt: Date.now(), locationShared: updateLocation ? !!body.location_consent : !!previous.locationShared,
+      sessionId: sd.session_id, location: previous.location || null
+    };
+    localStorage.setItem(REGISTRATION_STORAGE_KEY, JSON.stringify(saved));
+    closeRegistrationPrompt();
+  } catch(e) {
+    setRegistrationStatus(e.message || "Could not submit your details.", true);
+  } finally {
+    if(button) button.disabled = false;
+  }
+}
 registrationForm?.addEventListener("submit",async event=>{event.preventDefault();const d={name:$("#registrationName").value.trim(),email:$("#registrationEmail").value.trim(),whatsapp:$("#registrationWhatsapp").value.trim(),allowEmail:$("#registrationEmailUpdates").checked,allowWhatsapp:$("#registrationWhatsappUpdates").checked,shareActivity:localStorage.getItem("savevido_activity_sharing_enabled_v1")==="true"};if(d.name.length<2||(!d.email&&!d.whatsapp)){setRegistrationStatus("Enter your name and at least one contact method.",true);return;}if(d.allowEmail&&!d.email){setRegistrationStatus("Enter an email address before allowing email messages.",true);return;}if(d.allowWhatsapp&&!d.whatsapp){setRegistrationStatus("Enter a WhatsApp number before allowing WhatsApp messages.",true);return;}if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)){setRegistrationStatus("Enter a valid email address.",true);return;}if(d.whatsapp&&!/^\+[1-9][0-9]{7,14}$/.test(d.whatsapp)){setRegistrationStatus("Use WhatsApp international format, e.g. +923001234567.",true);return;}await submitRegistrationData(d,false,false);});
 window.addEventListener("pagehide",()=>{try{if(localStorage.getItem("savevido_activity_sharing_enabled_v1")!=="true"||localStorage.getItem("savevido_location_consent_v1")!=="allowed")return;const location=JSON.parse(sessionStorage.getItem(LOCATION_PENDING_KEY)||"null"),sessionId=localStorage.getItem("savevido_client_session_v1");if(!location||!sessionId||!Number.isFinite(Number(location.latitude))||!Number.isFinite(Number(location.longitude)))return;const payload={session_id:sessionId,latitude:location.latitude,longitude:location.longitude,location_accuracy_m:location.location_accuracy_m,location_captured_at:location.captured_at,location_consent:true,activity_sharing:true};navigator.sendBeacon(exitLocationEndpoint,new Blob([JSON.stringify(payload)],{type:"application/json"}));}catch(_){}});
 
