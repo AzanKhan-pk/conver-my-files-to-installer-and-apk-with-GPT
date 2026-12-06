@@ -116,6 +116,11 @@ def configure_telemetry(app_version="unknown", enabled=False):
         get_or_create_client_session()
 
 
+# Restore the user's saved telemetry choice every time the desktop app starts.
+# Without this, download events after a restart were silently discarded.
+configure_telemetry()
+
+
 def send_telemetry(event_type, source_url=None, error=None, file_type=None, job_id=None, title=None, quality=None, filename=None, file_size=None):
     """Send only events covered by the user's consent, without delaying downloads."""
     allowed = {"app_open", "app_heartbeat", "download_succeeded", "download_failed", "download_incomplete"}
@@ -1706,6 +1711,40 @@ def client_session():
     return jsonify({"session_id": get_or_create_client_session()})
 
 
+@app.route("/api/registration-state", methods=["GET", "POST"])
+def registration_state():
+    """Persist the one-time registration state outside WebEngine browser storage."""
+    state_file = APP_DATA_DIR / "registration-state.json"
+    if request.method == "GET":
+        try:
+            saved = json.loads(state_file.read_text(encoding="utf-8"))
+            if not isinstance(saved, dict) or not saved.get("submitted_at"):
+                saved = {}
+        except (OSError, ValueError, TypeError):
+            saved = {}
+        return jsonify({"ok": True, "registration": saved or None})
+
+    payload = request.get_json(silent=True) or {}
+    nickname = str(payload.get("nickname") or "").strip()[:80]
+    email = str(payload.get("email") or "").strip()[:254]
+    whatsapp = str(payload.get("whatsapp") or "").strip()[:24]
+    if len(nickname) < 2 or not (email or whatsapp):
+        return jsonify({"ok": False, "error": "Enter your name and at least one contact method."}), 400
+    saved = {
+        "name": nickname,
+        "email": email,
+        "whatsapp": whatsapp,
+        "allowEmail": payload.get("allow_email") is True,
+        "allowWhatsapp": payload.get("allow_whatsapp") is True,
+        "submitted_at": datetime.now(timezone.utc).isoformat(),
+    }
+    try:
+        state_file.write_text(json.dumps(saved, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        return jsonify({"ok": False, "error": "Could not save registration on this device."}), 500
+    return jsonify({"ok": True, "registration": saved})
+
+
 @app.route("/api/download-activity-consent", methods=["GET", "POST"])
 def download_activity_consent():
     global TELEMETRY_ACTIVITY_ENABLED, TELEMETRY_SOURCE_URLS_ENABLED
@@ -1714,8 +1753,14 @@ def download_activity_consent():
         try:
             saved = json.loads(consent_file.read_text(encoding="utf-8"))
             enabled = saved.get("enabled") is True
+            source_urls = bool(enabled and saved.get("source_urls", True))
         except (OSError, ValueError, TypeError):
             enabled = TELEMETRY_ACTIVITY_ENABLED is True
+            source_urls = bool(enabled and TELEMETRY_SOURCE_URLS_ENABLED)
+        TELEMETRY_ACTIVITY_ENABLED = enabled
+        TELEMETRY_SOURCE_URLS_ENABLED = source_urls
+        if enabled:
+            get_or_create_client_session()
         return jsonify({"ok": True, "enabled": enabled})
     payload = request.get_json(silent=True) or {}
     enabled = payload.get("enabled") is True
