@@ -1536,8 +1536,16 @@ def run_download_job(job_id):
         # Do not reopen the browser database during download if public metadata
         # was successfully fetched without cookies. Reuse cookies only if the
         # metadata request genuinely needed the authorized session.
+        # YouTube may expose public metadata without a session but require the
+        # user's authorized browser session for the actual media requests.
+        # If the user explicitly enabled browser cookies, keep using them for
+        # YouTube downloads even when the metadata request succeeded anonymously.
+        use_download_cookies = bool(
+            browser_cookies
+            and (cookie_session_used or platform_for(url) == "YouTube")
+        )
         options = base_ydl_options(
-            browser_cookies=browser_cookies if cookie_session_used else None
+            browser_cookies=browser_cookies if use_download_cookies else None
         )
         options.update({
             "outtmpl": str(temp_dir / "%(id)s.%(ext)s"),
