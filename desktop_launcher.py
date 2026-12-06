@@ -365,12 +365,10 @@ class SaveVidoWindow(QMainWindow):
         self.browser.page().runJavaScript("window.openSaveVidoRegistration && window.openSaveVidoRegistration()")
 
     def closeEvent(self, event):
-        if self.update_ready_to_apply:
-            event.accept()
-            self.qt_app.quit()
-            return
-        event.ignore()
-        self.hide()
+        # The window's X button should really exit the app. Previously it only
+        # hid the window to the tray, which looked like a frozen close button.
+        event.accept()
+        self.qt_app.quit()
 
 def open_downloads_folder():
     folder = Path(savevido_app.DOWNLOAD_ROOT)
