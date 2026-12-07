@@ -1457,7 +1457,9 @@ def progress_hook(job_id):
         elif data.get("status") == "finished":
             update_job(
                 job_id, status="processing",
-                percent=min(float(job.get("percent") or 0), 99.5),
+                # Keep the bar visibly below 100% until the final file
+                # is located, moved, and recorded successfully.
+                percent=min(float(job.get("percent") or 0), 98.0),
                 speed=0, eta=None,
             )
     return hook
@@ -1571,9 +1573,11 @@ def run_download_job(job_id):
         options = apply_site_request_options(url, options)
         update_job(job_id, status="downloading")
         with yt_dlp.YoutubeDL(options) as ydl:
-            # Reuse the metadata already fetched above instead of asking the
-            # source for the same page a second time (often a costly request).
-            downloaded_info = ydl.process_ie_result(info, download=True)
+            # Re-extract the source inside the configured download session.
+            # Reusing a metadata-only result can retain incomplete/stale
+            # format and filepath fields (notably TikTok's byte formats),
+            # causing Windows to look for a non-existent nested output path.
+            downloaded_info = ydl.extract_info(url, download=True)
 
         final_path, final_size = find_output_file(temp_dir, mode)
         # Record the actual output container instead of assuming every source
