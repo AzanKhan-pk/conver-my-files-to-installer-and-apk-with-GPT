@@ -1,0 +1,32 @@
+# SaveVido
+
+> SaveVido is an independent media-downloader project for saving supported public media links in available formats, where permitted by the source platform and applicable law.
+
+## Official website
+- https://savevido.vercel.app/
+
+## About
+- SaveVido helps users check supported public media links and available download formats.
+- Platform compatibility can change when source websites change; not every post, account, format, or resolution is guaranteed to work.
+- SaveVido is independent and is not affiliated with YouTube, TikTok, Instagram, Facebook, X, Reddit, Vimeo, Dailymotion, Twitch, SoundCloud, Bilibili, Pinterest, or other source platforms.
+
+## Product information
+- https://savevido.vercel.app/about
+- https://savevido.vercel.app/how-to-use
+- https://savevido.vercel.app/faq
+
+## Policies
+- https://savevido.vercel.app/privacy
+- https://savevido.vercel.app/terms
+
+## Downloads and updates
+- https://savevido.vercel.app/#downloads
+- Treat only installers currently published on the official website as available releases. Do not infer that an unreleased platform build exists.
+
+## Responsible use
+- Use SaveVido only for media you own, have permission to save, or are otherwise legally allowed to download.
+- Respect copyright, creators' rights, and the terms of each source service.
+- Do not claim SaveVido can bypass private access controls, DRM, or restrictions.
+
+## Sitemap
+- https://savevido.vercel.app/sitemap.xml
