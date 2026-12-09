@@ -7,10 +7,6 @@
   },
   "rewrites": [
     {
-      "source": "/ads.txt",
-      "destination": "/api/ads_txt"
-    },
-    {
       "source": "/sitemap.xml",
       "destination": "/platform/sitemap.xml"
     },
