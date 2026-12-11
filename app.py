@@ -2594,6 +2594,11 @@ def faq():
     return render_template("faq.html")
 
 
+@app.get("/blog")
+def blog():
+    return render_template("blog.html")
+
+
 @app.get("/terms")
 def terms():
     return render_template("terms.html")  
