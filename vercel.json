@@ -7,10 +7,6 @@
   },
   "rewrites": [
     {
-      "source": "/blog",
-      "destination": "/blog.html"
-    },
-    {
       "source": "/ads.txt",
       "destination": "/platform/ads.txt"
     },
