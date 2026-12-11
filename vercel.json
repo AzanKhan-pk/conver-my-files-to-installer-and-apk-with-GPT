@@ -8,7 +8,7 @@
   "rewrites": [
     {
       "source": "/blog",
-      "destination": "/platform/blog.html"
+      "destination": "/blog.html"
     },
     {
       "source": "/ads.txt",
