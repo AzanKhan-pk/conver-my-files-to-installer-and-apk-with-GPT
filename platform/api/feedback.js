@@ -51,6 +51,17 @@ function cors(req, res) {
 module.exports = async function handler(req, res) {
   if (!cors(req, res)) return send(res, 403, { error: "Origin not allowed" });
   if (req.method === "OPTIONS") return res.status(204).end();
+  if (req.method === "GET") {
+    try {
+      if (!process.env.DATABASE_URL) return send(res, 503, { ok: false, database: "not_configured" });
+      const sql = getSql();
+      await sql`SELECT 1 AS connection_ok`;
+      return send(res, 200, { ok: true, database: "connected" });
+    } catch (error) {
+      console.error("Feedback database health check failed", { name: error && error.name, code: error && error.code, message: error && error.message });
+      return send(res, 503, { ok: false, database: "connection_failed", error_code: String((error && error.code) || "DB_CONNECTION_FAILED").slice(0, 80) });
+    }
+  }
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
   try {
     if (!String(req.headers["content-type"] || "").includes("application/json")) return send(res, 415, { error: "JSON required" });
@@ -92,10 +103,17 @@ module.exports = async function handler(req, res) {
       message: error && error.message,
       stack: error && error.stack
     });
+    const message = String((error && error.message) || "");
+    let errorCode = String((error && error.code) || "FEEDBACK_SAVE_FAILED");
+    if (/DATABASE_URL is not configured/i.test(message)) errorCode = "DATABASE_URL_MISSING";
+    else if (/relation .* does not exist|column .* does not exist/i.test(message)) errorCode = "DATABASE_SCHEMA_MISMATCH";
+    else if (/connect|timeout|fetch failed|ECONN|ENOTFOUND|socket/i.test(message)) errorCode = "DATABASE_CONNECTION_FAILED";
+    else if (/permission denied|not authorized/i.test(message)) errorCode = "DATABASE_PERMISSION_DENIED";
+    console.error("Feedback submission failed", { diagnosticId, name: error && error.name, code: error && error.code, message, stack: error && error.stack });
     return send(res, 503, {
       error: "Feedback could not be saved right now. Please try again later.",
       diagnostic_id: diagnosticId,
-      error_code: String((error && (error.code || error.name)) || "UNKNOWN").slice(0, 80)
+      error_code: errorCode.slice(0, 80)
     });
   }
 };
