@@ -11,7 +11,7 @@
 <meta property="og:description" content="Learn to download, install and use SaveVido, troubleshoot Fetch errors and understand advanced browser-session options.">
 <meta property="og:url" content="https://savevido.vercel.app/blog.html">
 <meta name="twitter:card" content="summary"><meta name="twitter:title" content="SaveVido Help Center"><meta name="twitter:description" content="Complete setup, usage and troubleshooting guide for SaveVido.">
-<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/static/logo.png" type="image/png"><link rel="apple-touch-icon" href="/static/logo.png">
 <style>
 :root{--ink:oklch(96% .012 88);--muted:oklch(70% .025 88);--dim:oklch(49% .025 88);--void:oklch(12% .018 275);--surface:oklch(16% .024 275);--line:oklch(30% .028 275);--lime:oklch(84% .18 111);--violet:oklch(72% .16 300);--space:clamp(20px,4vw,58px)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px;color:var(--ink);background:radial-gradient(circle at 76% 10%,oklch(30% .1 300/.22),transparent 27%),radial-gradient(circle at 12% 68%,oklch(29% .12 111/.1),transparent 24%),linear-gradient(135deg,oklch(10% .018 275),oklch(14% .02 275) 52%,oklch(11% .016 300));font:400 15px/1.7 Manrope,Arial,sans-serif;letter-spacing:.01em}
@@ -19,7 +19,24 @@ a{color:var(--lime);text-decoration:none}a:hover{color:var(--ink)}.wrap{width:mi
 .topbar{width:min(1280px,calc(100% - 2*var(--space)));min-height:84px;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px}
 .brand{display:flex;align-items:center;gap:11px;color:var(--ink);font:500 10px 'DM Mono',monospace;letter-spacing:.1em}.brand-mark{width:38px;height:38px;object-fit:contain;border-radius:10px}.topbar nav{display:flex;gap:28px;color:var(--muted);font-size:12px}.topbar nav a{color:var(--muted)}.topbar nav a:hover{color:var(--lime)}
 .hero{padding:75px 0 45px}.eyebrow{font:500 10px 'DM Mono',monospace;letter-spacing:.14em;color:var(--lime)}.hero h1{font-size:clamp(48px,7vw,78px);line-height:.98;letter-spacing:-.075em;margin:22px 0}.hero h1 em{font-style:normal;color:var(--lime)}.hero p{max-width:620px;color:var(--muted);line-height:1.8}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}.button{display:inline-flex;align-items:center;padding:11px 16px;border:1px solid var(--line);font-size:12px;color:var(--ink)}.button.primary{background:var(--lime);color:var(--void);border-color:var(--lime);font-weight:800}
-.guide{border-top:1px solid var(--line);padding:28px 0 80px}.guide-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:18px}.guide-head h2{font-size:clamp(26px,4vw,38px);letter-spacing:-.05em;margin:8px 0}.guide-head p{color:var(--muted);font-size:12px;margin:0}.guide details{border:1px solid var(--line);background:#ffffff05;margin:10px 0}.guide summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:15px;padding:18px 20px;font-weight:700}.guide summary::-webkit-details-marker{display:none}.guide summary:after{content:'+';margin-left:auto;color:var(--lime);font:22px 'DM Mono',monospace}.guide details[open] summary:after{content:'−'}.num{font:11px 'DM Mono',monospace;color:var(--lime)}.detail{padding:0 22px 20px 51px;color:var(--muted);font-size:14px}.detail ol,.detail ul{padding-left:19px}.detail li{padding:4px 0}.detail h3{color:var(--ink);font-size:15px;margin:17px 0 5px}.detail strong{color:var(--ink)}.note{border-left:2px solid var(--violet);padding:10px 14px;background:#ffffff08;margin:14px 0}.warning{border-color:#e8bd61}.faq-list details{border:0;border-top:1px solid var(--line);background:none;margin:0}.faq-list summary{padding:14px 0;font-size:14px}.faq-list .detail{padding:0 0 14px}.footer{width:min(1280px,calc(100% - 2*var(--space)));margin:auto;min-height:85px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px;color:var(--dim);font-size:10px}
+.guide{border-top:1px solid var(--line);padding:28px 0 80px}.guide-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:18px}.guide-head h2{font-size:clamp(26px,4vw,38px);letter-spacing:-.05em;margin:8px 0}.guide-head p{color:var(--muted);font-size:12px;margin:0}.guide details{border:1px solid var(--line);background:#ffffff05;margin:10px 0}.guide summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:15px;padding:18px 20px;font-weight:700}.guide summary::-webkit-details-marker{display:none}.guide summary:after{content:'+';margin-left:auto;color:var(--lime);font:22px 'DM Mono',monospace}.guide details[open] summary:after{content:'−'}.num{font:11px 'DM Mono',monospace;color:var(--lime)}.detail{padding:0 22px 20px 51px;color:var(--muted);font-size:14px}.detail ol,.detail ul{padding-left:19px}.detail li{padding:4px 0}.detail h3{color:var(--ink);font-size:15px;margin:17px 0 5px}.detail strong{color:var(--ink)}.note{border-left:2px solid var(--violet);padding:10px 14px;background:#ffffff08;margin:14px 0}.warning{border-color:#e8bd61}.faq-list details{border:0;border-top:1px solid var(--line);background:none;margin:0}.faq-list summary{padding:14px 0;font-size:14px}.faq-list .detail{padding:0 0 14px}
+/* Shared SaveVido website feedback panel */
+.feedback-section{padding:100px 0;border-top:1px solid var(--line);scroll-margin-top:24px}
+.feedback-shell{max-width:760px;margin:auto;border:1px solid var(--line);background:linear-gradient(145deg,#ffffff08,#ffffff02);padding:clamp(20px,4vw,38px);border-radius:16px}
+.feedback-shell h2{font-size:clamp(34px,5vw,52px);letter-spacing:-.06em;line-height:1.02;margin:12px 0}
+.feedback-shell p{color:var(--muted)}
+.feedback-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.feedback-form label{display:grid;gap:7px;color:var(--muted);font-size:12px}
+.feedback-form label.full{grid-column:1/-1}
+.feedback-form input,.feedback-form textarea,.feedback-form select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:8px;background:#101018;color:var(--ink);font:inherit;outline:none}
+.feedback-form input:focus,.feedback-form textarea:focus,.feedback-form select:focus{border-color:var(--lime)}
+.feedback-form textarea{min-height:130px;resize:vertical}
+.feedback-form button{justify-self:start;border:1px solid var(--lime);background:var(--lime);color:var(--void);font-weight:800;padding:13px 20px;border-radius:7px;cursor:pointer}
+.feedback-status{grid-column:1/-1;min-height:22px;font-size:13px;color:var(--lime)}
+.feedback-hint{font-size:11px;color:var(--dim)!important}
+@media(max-width:640px){.feedback-form{grid-template-columns:1fr}.feedback-form label.full{grid-column:auto}}
+@media(prefers-reduced-motion:no-preference){.feedback-shell{animation:feedback-rise .7s cubic-bezier(.16,1,.3,1) both}@keyframes feedback-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}}
+.footer{width:min(1280px,calc(100% - 2*var(--space)));margin:auto;min-height:85px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px;color:var(--dim);font-size:10px}
 @media(max-width:700px){.topbar{min-height:70px;flex-wrap:wrap;padding:12px 0}.topbar nav{gap:14px;flex-wrap:wrap}.hero{padding:52px 0 35px}.guide-head{display:block}.detail{padding-left:20px}.guide summary{padding:16px}.footer{padding:20px 0;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -32,7 +49,7 @@ a{color:var(--lime);text-decoration:none}a:hover{color:var(--ink)}.wrap{width:mi
 <body>
 <header class="topbar">
 <a class="brand" href="/"><img class="brand-mark" src="/static/logo.png" alt=""> SAVEVIDO</a>
-<nav aria-label="Main navigation"><a href="/">Home</a><a href="/platform/support.html">Support</a><a href="/platform/faq.html">FAQ</a></nav>
+<nav aria-label="Main navigation"><a href="/">Home</a><a href="/platform/support.html">Support</a><a href="/platform/faq.html">FAQ</a><a href="/#feedback">Feedback</a></nav>
 </header>
 <main class="wrap">
 <section class="hero">
@@ -74,7 +91,56 @@ a{color:var(--lime);text-decoration:none}a:hover{color:var(--ink)}.wrap{width:mi
 <details><summary>What if Fetch still fails?</summary><div class="detail">Send the exact error message and a safe public URL through feedback. Never include passwords or cookies.</div></details>
 <details><summary>Where are downloaded files saved?</summary><div class="detail">Check the download location in Advanced options or open the app's History panel.</div></details>
 </div>
+
+<section class="feedback-section wrap" id="feedback">
+<div class="feedback-shell">
+<p class="eyebrow">SAVEVIDO · WEBSITE FEEDBACK</p>
+<h2>Help us make<br><em>SaveVido better.</em></h2>
+<p>Share a website suggestion or report a problem. Your message goes to the private SaveVido feedback dashboard.</p>
+<form class="feedback-form" data-savevido-feedback>
+<label>Name / nickname *<input name="name" autocomplete="name" maxlength="80" required placeholder="Your name"></label>
+<label>WhatsApp / mobile (Pakistan +92)<input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="+92 3XX XXXXXXX" maxlength="16"></label>
+<label>Email address<input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></label>
+<label>Feedback type<select name="feedback_type"><option value="website_feedback">Website feedback</option><option value="website_bug">Website problem / bug</option><option value="suggestion">Suggestion</option></select></label>
+<label class="full">Message *<textarea name="message" minlength="3" maxlength="2000" required placeholder="Tell us what happened or what you would like improved..."></textarea></label>
+<p class="feedback-hint full">Name and message are required. Provide either an email address or a WhatsApp/mobile number. Your contact details are sent securely to the private feedback service; do not include passwords or verification codes.</p>
+<div class="feedback-status" role="status" aria-live="polite"></div>
+<button type="submit">Send feedback ↗</button>
+</form>
+</div>
+</section>
 </section>
 </main>
 <footer class="footer"><span>© 2026 SaveVido</span><span><a href="/">Home</a> · <a href="/platform/privacy.html">Privacy</a> · <a href="/platform/terms.html">Terms</a></span></footer>
-</body></html>
+
+<script>
+(function(){
+ const endpoint="https://savevido-owner-dashboard.vercel.app/api/feedback";
+ document.querySelectorAll("[data-savevido-feedback]").forEach(form=>{
+  form.addEventListener("submit",async event=>{
+   event.preventDefault();
+   const status=form.querySelector(".feedback-status");
+   const button=form.querySelector("button[type=submit]");
+   const data=new FormData(form);
+   const name=String(data.get("name")||"").trim();
+   const email=String(data.get("email")||"").trim();
+   let phone=String(data.get("whatsapp")||"").replace(/[\\s()-]/g,"");
+   const message=String(data.get("message")||"").trim();
+   if(phone && !phone.startsWith("+")) phone=phone.startsWith("0")?"+92"+phone.slice(1):"+92"+phone;
+   if(!name || message.length<3){status.textContent="Please enter your name and a message.";return;}
+   if(!email && !phone){status.textContent="Add either your email or WhatsApp/mobile number.";return;}
+   if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent="Please check your email address.";return;}
+   if(phone && !/^\\+92[0-9]{10}$/.test(phone)){status.textContent="Use Pakistan format: +92 followed by 10 digits (for example +923001234567).";return;}
+   const payload={name,email:email||null,whatsapp:phone||null,phone:phone||null,message,feedback_type:String(data.get("feedback_type")||"website_feedback"),source:"website",platform:"website",page_url:location.href.slice(0,1000),created_from:"savevido_website"};
+   button.disabled=true;button.textContent="Sending…";status.textContent="Sending your feedback securely…";
+   try{
+    const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok || result.ok===false || result.success===false) throw new Error(result.error||result.message||"The feedback service could not save this message.");
+    form.reset();status.textContent=result.message||"Thanks — your feedback has been submitted.";
+   }catch(error){status.textContent=error.message||"Could not send feedback. Please try again later.";}
+   finally{button.disabled=false;button.textContent="Send feedback ↗";}
+  });
+ });
+})();
+</script></body></html>
