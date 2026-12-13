@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id);
-let token=sessionStorage.getItem("savevido_owner_token")||"";
+let token=sessionStorage.getItem("savevido_owner_token")||"";\nlet feedbackFilter="website";\nlet latestFeedbacks=[];
 const api="/api/metrics";
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function time(s){return s?new Intl.DateTimeFormat("en-PK",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Karachi"}).format(new Date(s)):"—";}
@@ -7,6 +7,20 @@ function bytes(n){if(n===null||n===undefined||n==="")return "";n=Number(n);retur
 function downloadFeedback(x){const blob=new Blob([JSON.stringify(x,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="savevido-feedback-"+x.id+".json";a.click();URL.revokeObjectURL(url);}
 async function copyFeedbackUrl(value){try{await navigator.clipboard.writeText(value);$("status").textContent="URL copied to clipboard.";}catch(_){$("status").textContent="Could not copy URL. Open it and copy manually.";}}
 async function deleteFeedback(id){if(!confirm("Delete this feedback permanently?"))return;const r=await fetch(api+"?feedback_id="+encodeURIComponent(id),{method:"DELETE",headers:{Authorization:"Bearer "+token}});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Delete failed");load();}
+function renderFeedbacks(){
+ const shown=feedbackFilter==="website"?latestFeedbacks.filter(x=>String(x.source_app||"").toLowerCase()==="website"):latestFeedbacks;
+ $("feedback-count").textContent=shown.length+" submissions";
+ $("feedbacks").innerHTML=shown.map(x=>{
+  const contactEmail=x.email?'<a class="map" href="mailto:'+encodeURIComponent(x.email)+'">'+esc(x.email)+'</a>':"—";
+  const phone=x.whatsapp_number?'<a class="map" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(x.whatsapp_number.replace(/[^0-9]/g,""))+'">'+esc(x.whatsapp_number)+'</a>':"—";
+  const source=x.source_url?link(x.source_url,"Open page"):esc(x.source_app||"SaveVido");
+  const actions='<button type="button" data-download-feedback="'+esc(x.id)+'">Export</button> <button type="button" data-delete-feedback="'+esc(x.id)+'">Delete</button>';
+  return '<tr><td>'+esc(time(x.created_at))+'</td><td>'+esc(x.nickname)+'</td><td>'+contactEmail+'</td><td>'+phone+'</td><td style="white-space:pre-wrap;min-width:260px">'+esc(x.message)+'</td><td>'+esc(x.error_details||"Website feedback")+'</td><td>'+source+'</td><td>'+actions+'</td></tr>';
+ }).join("")||'<tr><td colspan="8">No submissions in this view yet.</td></tr>';
+ $("feedbacks").querySelectorAll("[data-download-feedback]").forEach(b=>b.addEventListener("click",()=>{const item=shown.find(x=>String(x.id)===b.dataset.downloadFeedback);if(item)downloadFeedback(item);}));
+ $("feedbacks").querySelectorAll("[data-delete-feedback]").forEach(b=>b.addEventListener("click",()=>deleteFeedback(b.dataset.deleteFeedback).catch(e=>alert(e.message))));
+ document.querySelectorAll("[data-feedback-filter]").forEach(b=>b.classList.toggle("active",b.dataset.feedbackFilter===feedbackFilter));
+}
 function link(url,label){return url?'<a class="map" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+'</a>':"—";}
 function renderDownloadEvents(events){
  if(!events||!events.length)return '<span class="muted">No download activity shared.</span>';
@@ -65,18 +79,9 @@ async function load(){
   $("countries").innerHTML=(d.countries||[]).map(x=>{const q=[x.city,x.country_code].filter(Boolean).join(", "),url="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);return '<tr><td>'+esc(x.country_code)+'</td><td>'+esc(x.city||"—")+'</td><td>'+Number(x.visitors).toLocaleString()+'</td><td>'+(q?link(url,"Open map"):"—")+'</td></tr>';}).join("")||'<tr><td colspan="4">No location data yet</td></tr>';
   $("events").innerHTML=(d.events||[]).map(x=>'<tr><td>'+esc(time(x.created_at))+'</td><td>'+esc(x.event_type)+'</td><td>'+esc(x.platform)+'</td><td>'+esc([x.city,x.country_code].filter(Boolean).join(", "))+'</td><td>'+esc([x.source_host,x.referrer_host,x.page_path,x.app_version,x.file_type].filter(Boolean).join(" · "))+'</td></tr>').join("")||'<tr><td colspan="5">No events yet</td></tr>';
   $("errors").innerHTML=(d.errors||[]).map(x=>'<tr><td>'+esc(time(x.created_at))+'</td><td>'+esc(x.platform)+'</td><td>'+esc([x.error_code,x.error_message,x.download_title,x.download_quality,x.download_file_name,bytes(x.download_file_size_bytes),x.source_host,x.app_version,x.file_type].filter(Boolean).join(" · ")||"Download failed")+'</td><td>'+esc([x.city,x.country_code].filter(Boolean).join(", "))+'</td></tr>').join("")||'<tr><td colspan="4">No reported failures yet</td></tr>';
-  $("feedback-count").textContent=feedbacks.length+" reports";
-  $("feedbacks").innerHTML=feedbacks.map(x=>{
-    const coords=Number.isFinite(Number(x.location_latitude))&&Number.isFinite(Number(x.location_longitude))&&x.location_latitude!==null&&x.location_longitude!==null;
-    const mapUrl=coords?"https://www.google.com/maps?q="+encodeURIComponent(x.location_latitude+","+x.location_longitude):"";
-    const contactEmail=x.email?'<a class="map" href="mailto:'+encodeURIComponent(x.email)+'">'+esc(x.email)+'</a>':"—";
-    const phone=x.whatsapp_number?'<a class="map" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(x.whatsapp_number.replace(/[^0-9]/g,""))+'">'+esc(x.whatsapp_number)+'</a>':"—";
-    const source=x.source_url?link(x.source_url,"Open source URL"):esc(x.source_app||"SaveVido");
-    const sourceCopy=x.source_url?'<button type="button" data-copy-url="'+esc(x.source_url)+'">Copy URL</button>':"";
-    const actions='<button type="button" data-download-feedback="'+esc(x.id)+'">Download</button> <button type="button" data-delete-feedback="'+esc(x.id)+'">Delete</button>';
-    const location=coords?link(mapUrl,"Open shared location")+'<br><small>'+esc(time(x.location_consent_at))+' · ±'+esc(Math.round(Number(x.location_accuracy_m)||0))+' m</small>':"Not shared";
-    return '<tr><td>'+esc(time(x.created_at))+'</td><td>'+esc(x.nickname)+'</td><td>'+contactEmail+'</td><td>'+phone+'</td><td style="white-space:pre-wrap;min-width:240px">'+esc(x.message)+'</td><td>'+source+'<br>'+sourceCopy+'<br><small>'+esc(x.source_app||"")+'</small></td><td style="white-space:pre-wrap">'+esc(x.error_details||"—")+'</td><td>'+location+'</td><td>'+actions+'</td></tr>';
-  }).join("")||'<tr><td colspan="9">No feedback received yet</td></tr>';
+  latestFeedbacks=feedbacks;
+  renderFeedbacks();
+  $("status").textContent="Connected. Dashboard refreshes every 30 seconds.";
   $("status").textContent="Connected. Dashboard refreshes every 30 seconds.";
   $("feedbacks").querySelectorAll("[data-copy-url]").forEach(b=>b.addEventListener("click",()=>copyFeedbackUrl(b.dataset.copyUrl)));
   $("feedbacks").querySelectorAll("[data-download-feedback]").forEach(b=>b.addEventListener("click",()=>{const item=feedbacks.find(x=>x.id===b.dataset.downloadFeedback);if(item)downloadFeedback(item);}));
@@ -89,5 +94,5 @@ async function load(){
 $("signin").addEventListener("click",()=>{token=$("token").value.trim();if(!token){$("login-status").textContent="Enter your access token.";return;}sessionStorage.setItem("savevido_owner_token",token);$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");load();});
 $("refresh").addEventListener("click",load);
 $("logout").addEventListener("click",()=>{sessionStorage.removeItem("savevido_owner_token");token="";$("token").value="";$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");});
-if(token){$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");load();}
+document.querySelectorAll("[data-feedback-filter]").forEach(b=>b.addEventListener("click",()=>{feedbackFilter=b.dataset.feedbackFilter;renderFeedbacks();}));\nif(token){$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");load();}
 setInterval(()=>{if(token&&!$("dashboard").classList.contains("hidden"))load();},30000);
