@@ -9,16 +9,21 @@ function bytes(n){if(n===null||n===undefined||n==="")return "";n=Number(n);retur
 function downloadFeedback(x){const blob=new Blob([JSON.stringify(x,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="savevido-feedback-"+x.id+".json";a.click();URL.revokeObjectURL(url);}
 async function copyFeedbackUrl(value){try{await navigator.clipboard.writeText(value);$("status").textContent="URL copied to clipboard.";}catch(_){$("status").textContent="Could not copy URL. Open it and copy manually.";}}
 async function deleteFeedback(id){if(!confirm("Delete this feedback permanently?"))return;const r=await fetch(api+"?feedback_id="+encodeURIComponent(id),{method:"DELETE",headers:{Authorization:"Bearer "+token}});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Delete failed");load();}
+function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"';}
+function exportFeedbackCsv(items){
+ const rows=[["Submitted","Name","Email","WhatsApp","Message","Type","Source page"],...items.map(x=>[time(x.created_at),x.nickname,x.email,x.whatsapp_number,x.message,x.error_details,x.source_url])];
+ const blob=new Blob(["\\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\\r\\n")],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="savevido-feedback.csv";a.click();URL.revokeObjectURL(url);
+}
 function renderFeedbacks(){
  const shown=feedbackFilter==="website"?latestFeedbacks.filter(x=>String(x.source_app||"").toLowerCase()==="website"):latestFeedbacks;
  $("feedback-count").textContent=shown.length+" submissions";
  $("feedbacks").innerHTML=shown.map(x=>{
-  const contactEmail=x.email?'<a class="map" href="mailto:'+encodeURIComponent(x.email)+'">'+esc(x.email)+'</a>':"—";
-  const phone=x.whatsapp_number?'<a class="map" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(x.whatsapp_number.replace(/[^0-9]/g,""))+'">'+esc(x.whatsapp_number)+'</a>':"—";
-  const source=x.source_url?link(x.source_url,"Open page"):esc(x.source_app||"SaveVido");
-  const actions='<button type="button" data-download-feedback="'+esc(x.id)+'">Export</button> <button type="button" data-delete-feedback="'+esc(x.id)+'">Delete</button>';
-  return '<tr><td>'+esc(time(x.created_at))+'</td><td>'+esc(x.nickname)+'</td><td>'+contactEmail+'</td><td>'+phone+'</td><td style="white-space:pre-wrap;min-width:260px">'+esc(x.message)+'</td><td>'+esc(x.error_details||"Website feedback")+'</td><td>'+source+'</td><td>'+actions+'</td></tr>';
- }).join("")||'<tr><td colspan="8">No submissions in this view yet.</td></tr>';
+  const contact=x.email?'<a class="map" href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a>':"No email";
+  const phone=x.whatsapp_number?'<a class="map" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(x.whatsapp_number.replace(/[^0-9]/g,""))+'">'+esc(x.whatsapp_number)+'</a>':"No WhatsApp";
+  const source=x.source_url?link(x.source_url,"Open submitted page"):"Not provided";
+  return '<article class="record-card"><div class="record-meta"><span>'+esc(time(x.created_at))+'</span><span>'+esc(x.source_app||"SaveVido")+'</span></div><h3>'+esc(x.nickname||"Anonymous")+'</h3><p><strong>Email:</strong> '+contact+'</p><p><strong>WhatsApp:</strong> '+phone+'</p><p><strong>Type:</strong> '+esc(x.error_details||"General feedback")+'</p><div class="record-message">'+esc(x.message)+'</div><p><strong>Source:</strong> '+source+'</p><div class="record-actions"><button type="button" data-download-feedback="'+esc(x.id)+'">Download JSON</button><button type="button" data-delete-feedback="'+esc(x.id)+'">Delete</button></div></article>';
+ }).join("")||'<p class="muted">No feedback in this view yet.</p>';
  $("feedbacks").querySelectorAll("[data-download-feedback]").forEach(b=>b.addEventListener("click",()=>{const item=shown.find(x=>String(x.id)===b.dataset.downloadFeedback);if(item)downloadFeedback(item);}));
  $("feedbacks").querySelectorAll("[data-delete-feedback]").forEach(b=>b.addEventListener("click",()=>deleteFeedback(b.dataset.deleteFeedback).catch(e=>alert(e.message))));
  document.querySelectorAll("[data-feedback-filter]").forEach(b=>b.classList.toggle("active",b.dataset.feedbackFilter===feedbackFilter));
@@ -96,6 +101,6 @@ async function load(){
 $("signin").addEventListener("click",()=>{token=$("token").value.trim();if(!token){$("login-status").textContent="Enter your access token.";return;}sessionStorage.setItem("savevido_owner_token",token);$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");load();});
 $("refresh").addEventListener("click",load);
 $("logout").addEventListener("click",()=>{sessionStorage.removeItem("savevido_owner_token");token="";$("token").value="";$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");});
-document.querySelectorAll("[data-feedback-filter]").forEach(b=>b.addEventListener("click",()=>{feedbackFilter=b.dataset.feedbackFilter;renderFeedbacks();}));
+document.querySelectorAll("[data-feedback-filter]").forEach(b=>b.addEventListener("click",()=>{feedbackFilter=b.dataset.feedbackFilter;renderFeedbacks();}));\n$("export-feedback").addEventListener("click",()=>exportFeedbackCsv(feedbackFilter==="website"?latestFeedbacks.filter(x=>String(x.source_app||"").toLowerCase()==="website"):latestFeedbacks));
 if(token){$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");load();}
 setInterval(()=>{if(token&&!$("dashboard").classList.contains("hidden"))load();},30000);
