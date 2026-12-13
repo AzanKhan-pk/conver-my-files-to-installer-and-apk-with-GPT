@@ -1,5 +1,7 @@
 const $=id=>document.getElementById(id);
-let token=sessionStorage.getItem("savevido_owner_token")||"";\nlet feedbackFilter="website";\nlet latestFeedbacks=[];
+let token=sessionStorage.getItem("savevido_owner_token")||"";
+let feedbackFilter="website";
+let latestFeedbacks=[];
 const api="/api/metrics";
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function time(s){return s?new Intl.DateTimeFormat("en-PK",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Karachi"}).format(new Date(s)):"—";}
