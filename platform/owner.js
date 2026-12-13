@@ -94,5 +94,6 @@ async function load(){
 $("signin").addEventListener("click",()=>{token=$("token").value.trim();if(!token){$("login-status").textContent="Enter your access token.";return;}sessionStorage.setItem("savevido_owner_token",token);$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");load();});
 $("refresh").addEventListener("click",load);
 $("logout").addEventListener("click",()=>{sessionStorage.removeItem("savevido_owner_token");token="";$("token").value="";$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");});
-document.querySelectorAll("[data-feedback-filter]").forEach(b=>b.addEventListener("click",()=>{feedbackFilter=b.dataset.feedbackFilter;renderFeedbacks();}));\nif(token){$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");load();}
+document.querySelectorAll("[data-feedback-filter]").forEach(b=>b.addEventListener("click",()=>{feedbackFilter=b.dataset.feedbackFilter;renderFeedbacks();}));
+if(token){$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");load();}
 setInterval(()=>{if(token&&!$("dashboard").classList.contains("hidden"))load();},30000);
