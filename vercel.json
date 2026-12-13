@@ -7,6 +7,10 @@
   },
   "rewrites": [
     {
+      "source": "/api/feedback",
+      "destination": "https://savevido-owner-dashboard.vercel.app/api/feedback"
+    },
+    {
       "source": "/ads.txt",
       "destination": "/platform/ads.txt"
     },
