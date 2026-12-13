@@ -215,7 +215,7 @@ loadPlatformData();
 setInterval(loadPlatformData,30000);
 
 (function(){
- const endpoint="https://savevido-owner-dashboard.vercel.app/api/feedback";
+ const endpoint="/api/feedback";
  document.querySelectorAll("[data-savevido-feedback]").forEach(form=>{
   form.addEventListener("submit",async event=>{
    event.preventDefault();
