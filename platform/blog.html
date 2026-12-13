@@ -136,7 +136,7 @@ a{color:var(--lime);text-decoration:none}a:hover{color:var(--ink)}.wrap{width:mi
      source_url:location.href,source_app:"Website",error_details:String(data.get("feedback_type")||"Website feedback")
     })});
     const result=await response.json().catch(()=>({}));
-    if(!response.ok||result.ok!==true)throw new Error(result.error||"Feedback could not be saved. Please try again.");
+    if(!response.ok||result.ok!==true)throw new Error((result.error||"Feedback could not be saved. Please try again.")+(result.error_code?" [Code: "+result.error_code+"]":"")+(result.diagnostic_id?" [Ref: "+result.diagnostic_id+"]":""));
     form.reset();status.textContent="Feedback sent successfully. Thanks for your feedback!";
    }catch(error){status.textContent=error.message||"Feedback could not be sent. Please try again later.";}
    finally{button.disabled=false;button.textContent="Send feedback ↗";}
