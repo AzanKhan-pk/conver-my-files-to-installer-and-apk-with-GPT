@@ -2,6 +2,7 @@ const { getSql, send } = require("./_db");
 
 const ALLOWED_ORIGINS = new Set([
   "https://savevido-central-platform.vercel.app",
+  "https://savevido.vercel.app",
   "https://savevido-owner-dashboard.vercel.app",
   "http://127.0.0.1:5000",
   "http://localhost:5000"
@@ -55,9 +56,9 @@ module.exports = async function handler(req, res) {
     if (!String(req.headers["content-type"] || "").includes("application/json")) return send(res, 415, { error: "JSON required" });
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     if (clean(body.website, 200)) return send(res, 200, { ok: true, message: "Thanks. Your feedback was received." });
-    const nickname = clean(body.nickname, 80);
+    const nickname = clean(body.nickname ?? body.name, 80);
     const email = clean(body.email, 254).toLowerCase();
-    const whatsapp = clean(body.whatsapp_number, 24);
+    const whatsapp = clean(body.whatsapp_number ?? body.whatsapp ?? body.phone, 24);
     const message = cleanText(body.message, 4000);
     if (nickname.length < 2) return send(res, 400, { error: "Please enter your name (at least 2 characters)." });
     if (!message || message.length < 3) return send(res, 400, { error: "Please enter your feedback message." });
@@ -71,9 +72,9 @@ module.exports = async function handler(req, res) {
     if ((lat === null) !== (lon === null) || (lat !== null && (lat < -90 || lat > 90 || lon < -180 || lon > 180))) {
       return send(res, 400, { error: "The shared location is invalid. Please retry without location or share it again." });
     }
-    const sourceUrl = safeSourceUrl(body.source_url);
-    const sourceApp = clean(body.source_app, 120) || "SaveVido";
-    const errorDetails = cleanText(body.error_details, 2000);
+    const sourceUrl = safeSourceUrl(body.source_url ?? body.page_url);
+    const sourceApp = clean(body.source_app ?? body.platform ?? body.source, 120) || "SaveVido";
+    const errorDetails = cleanText(body.error_details ?? body.feedback_type, 2000);
     const sql = getSql();
     await sql`INSERT INTO savevido_feedbacks
       (nickname,email,whatsapp_number,message,source_url,source_app,error_details,
@@ -81,7 +82,7 @@ module.exports = async function handler(req, res) {
       VALUES (${nickname},${email || null},${whatsapp || null},${message},${sourceUrl},
        ${sourceApp},${errorDetails || null},${lat},${lon},${accuracy},
        ${lat !== null ? new Date().toISOString() : null})`;
-    return send(res, 201, { ok: true, message: "Thank you. Your feedback was saved securely." });
+    return send(res, 201, { ok: true, message: "Feedback sent successfully. Thanks for your feedback!" });
   } catch (error) {
     console.error("Feedback submission failed:", error.message);
     return send(res, 503, { error: "Feedback could not be saved right now. Please try again later." });
