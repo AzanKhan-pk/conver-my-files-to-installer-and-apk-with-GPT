@@ -84,7 +84,18 @@ module.exports = async function handler(req, res) {
        ${lat !== null ? new Date().toISOString() : null})`;
     return send(res, 201, { ok: true, message: "Feedback sent successfully. Thanks for your feedback!" });
   } catch (error) {
-    console.error("Feedback submission failed:", error.message);
-    return send(res, 503, { error: "Feedback could not be saved right now. Please try again later." });
+    const diagnosticId = String(req.headers["x-vercel-id"] || req.headers["x-request-id"] || "unknown").slice(0, 120);
+    console.error("Feedback submission failed", {
+      diagnosticId,
+      name: error && error.name,
+      code: error && error.code,
+      message: error && error.message,
+      stack: error && error.stack
+    });
+    return send(res, 503, {
+      error: "Feedback could not be saved right now. Please try again later.",
+      diagnostic_id: diagnosticId,
+      error_code: String((error && (error.code || error.name)) || "UNKNOWN").slice(0, 80)
+    });
   }
 };
