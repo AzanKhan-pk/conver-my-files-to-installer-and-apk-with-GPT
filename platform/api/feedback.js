@@ -55,11 +55,13 @@ module.exports = async function handler(req, res) {
     try {
       if (!process.env.DATABASE_URL) return send(res, 503, { ok: false, database: "not_configured" });
       const sql = getSql();
-      await sql`SELECT 1 AS connection_ok`;
-      return send(res, 200, { ok: true, database: "connected" });
+      await sql`SELECT id FROM savevido_feedbacks LIMIT 0`;
+      return send(res, 200, { ok: true, database: "connected", feedback_table: "ready" });
     } catch (error) {
       console.error("Feedback database health check failed", { name: error && error.name, code: error && error.code, message: error && error.message });
-      return send(res, 503, { ok: false, database: "connection_failed", error_code: String((error && error.code) || "DB_CONNECTION_FAILED").slice(0, 80) });
+      const message = String((error && error.message) || "");
+      const errorCode = /relation .* does not exist/i.test(message) ? "FEEDBACK_TABLE_MISSING" : (/DATABASE_URL is not configured/i.test(message) ? "DATABASE_URL_MISSING" : String((error && error.code) || "DB_CONNECTION_FAILED"));
+      return send(res, 503, { ok: false, database: "connection_failed", error_code: errorCode.slice(0, 80) });
     }
   }
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
