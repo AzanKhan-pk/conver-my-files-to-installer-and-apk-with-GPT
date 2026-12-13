@@ -222,13 +222,13 @@ setInterval(loadPlatformData,30000);
    const status=form.querySelector(".feedback-status"),button=form.querySelector("button[type=submit]");
    const data=new FormData(form),nickname=String(data.get("name")||"").trim();
    const email=String(data.get("email")||"").trim().toLowerCase();
-   let whatsapp=String(data.get("whatsapp")||"").replace(/[\\s()-]/g,"");
+   let whatsapp=String(data.get("whatsapp")||"").replace(/[\s()-]/g,"");
    const message=String(data.get("message")||"").trim();
    if(whatsapp&&!whatsapp.startsWith("+"))whatsapp=whatsapp.startsWith("0")?"+92"+whatsapp.slice(1):"+92"+whatsapp;
    if(nickname.length<2||message.length<3){status.textContent="Please enter your name and feedback message.";return;}
    if(!email&&!whatsapp){status.textContent="Please enter either your email or WhatsApp number.";return;}
-   if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)){status.textContent="Please check your email address.";return;}
-   if(whatsapp&&!/^\\+[1-9][0-9]{7,14}$/.test(whatsapp)){status.textContent="Use international phone format, e.g. +923001234567.";return;}
+   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){status.textContent="Please check your email address.";return;}
+   if(whatsapp&&!/^\+[1-9][0-9]{7,14}$/.test(whatsapp)){status.textContent="Use international phone format, e.g. +923001234567.";return;}
    button.disabled=true;button.textContent="Sending…";status.textContent="Sending your feedback…";
    try{
     const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
