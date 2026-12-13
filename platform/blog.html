@@ -119,26 +119,26 @@ a{color:var(--lime);text-decoration:none}a:hover{color:var(--ink)}.wrap{width:mi
  document.querySelectorAll("[data-savevido-feedback]").forEach(form=>{
   form.addEventListener("submit",async event=>{
    event.preventDefault();
-   const status=form.querySelector(".feedback-status");
-   const button=form.querySelector("button[type=submit]");
-   const data=new FormData(form);
-   const name=String(data.get("name")||"").trim();
-   const email=String(data.get("email")||"").trim();
-   let phone=String(data.get("whatsapp")||"").replace(/[\\s()-]/g,"");
+   const status=form.querySelector(".feedback-status"),button=form.querySelector("button[type=submit]");
+   const data=new FormData(form),nickname=String(data.get("name")||"").trim();
+   const email=String(data.get("email")||"").trim().toLowerCase();
+   let whatsapp=String(data.get("whatsapp")||"").replace(/[\\s()-]/g,"");
    const message=String(data.get("message")||"").trim();
-   if(phone && !phone.startsWith("+")) phone=phone.startsWith("0")?"+92"+phone.slice(1):"+92"+phone;
-   if(!name || message.length<3){status.textContent="Please enter your name and a message.";return;}
-   if(!email && !phone){status.textContent="Add either your email or WhatsApp/mobile number.";return;}
-   if(email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent="Please check your email address.";return;}
-   if(phone && !/^\\+92[0-9]{10}$/.test(phone)){status.textContent="Use Pakistan format: +92 followed by 10 digits (for example +923001234567).";return;}
-   const payload={name,email:email||null,whatsapp:phone||null,phone:phone||null,message,feedback_type:String(data.get("feedback_type")||"website_feedback"),source:"website",platform:"website",page_url:location.href.slice(0,1000),created_from:"savevido_website"};
-   button.disabled=true;button.textContent="Sending…";status.textContent="Sending your feedback securely…";
+   if(whatsapp&&!whatsapp.startsWith("+"))whatsapp=whatsapp.startsWith("0")?"+92"+whatsapp.slice(1):"+92"+whatsapp;
+   if(nickname.length<2||message.length<3){status.textContent="Please enter your name and feedback message.";return;}
+   if(!email&&!whatsapp){status.textContent="Please enter either your email or WhatsApp number.";return;}
+   if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)){status.textContent="Please check your email address.";return;}
+   if(whatsapp&&!/^\\+[1-9][0-9]{7,14}$/.test(whatsapp)){status.textContent="Use international phone format, e.g. +923001234567.";return;}
+   button.disabled=true;button.textContent="Sending…";status.textContent="Sending your feedback…";
    try{
-    const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+     nickname,email:email||null,whatsapp_number:whatsapp||null,message,
+     source_url:location.href,source_app:"Website",error_details:String(data.get("feedback_type")||"Website feedback")
+    })});
     const result=await response.json().catch(()=>({}));
-    if(!response.ok || result.ok===false || result.success===false) throw new Error(result.error||result.message||"The feedback service could not save this message.");
-    form.reset();status.textContent=result.message||"Thanks — your feedback has been submitted.";
-   }catch(error){status.textContent=error.message||"Could not send feedback. Please try again later.";}
+    if(!response.ok||result.ok!==true)throw new Error(result.error||"Feedback could not be saved. Please try again.");
+    form.reset();status.textContent="Feedback sent successfully. Thanks for your feedback!";
+   }catch(error){status.textContent=error.message||"Feedback could not be sent. Please try again later.";}
    finally{button.disabled=false;button.textContent="Send feedback ↗";}
   });
  });
