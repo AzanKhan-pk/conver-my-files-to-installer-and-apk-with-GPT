@@ -45,26 +45,21 @@ function renderDownloadEvents(events){
  }).join("")+'</div></details>';
 }
 function renderRegisteredUsers(users){
- $("registered-users").innerHTML=(users||[]).map(function(u){
-  const active=u.active_now?'<strong style="color:var(--lime)">Active now</strong>':'<span class="muted">Inactive</span>';
-  const email=u.email?'<a class="map" href="mailto:'+esc(u.email)+'">'+esc(u.email)+'</a>':"—";
-  const phone=u.whatsapp_number?'<a class="map" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(u.whatsapp_number.replace(/[^0-9]/g,""))+'">'+esc(u.whatsapp_number)+'</a>':"—";
-  const permissions=[u.allow_email?"Email allowed":"Email not allowed",u.allow_whatsapp?"WhatsApp allowed":"WhatsApp not allowed",u.share_activity?"Download activity allowed":"Download activity off"].map(esc).join("<br>");
+ $("registered-users").innerHTML=(users||[]).map(u=>{
+  const email=u.email?'<a class="map" href="mailto:'+esc(u.email)+'">'+esc(u.email)+'</a>':"Not provided";
+  const phone=u.whatsapp_number?'<a class="map" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(u.whatsapp_number.replace(/[^0-9]/g,""))+'">'+esc(u.whatsapp_number)+'</a>':"Not provided";
   const coords=u.location_latitude!==null&&u.location_longitude!==null&&Number.isFinite(Number(u.location_latitude))&&Number.isFinite(Number(u.location_longitude));
-  const map=coords?link("https://www.google.com/maps?q="+encodeURIComponent(u.location_latitude+","+u.location_longitude),"Open shared location"):"Not shared";
-  const exitCoords=u.exit_location_latitude!==null&&u.exit_location_longitude!==null&&Number.isFinite(Number(u.exit_location_latitude))&&Number.isFinite(Number(u.exit_location_longitude));
-  const exitMap=exitCoords?link("https://www.google.com/maps?q="+encodeURIComponent(u.exit_location_latitude+","+u.exit_location_longitude),"Open last location at app exit")+"<br><small>Captured "+esc(time(u.exit_location_captured_at||u.exit_location_at))+"</small>":"Not shared";
-  return '<tr><td>'+active+'<br><small>'+esc(time(u.last_seen_at))+'</small></td><td>'+esc(u.nickname)+'</td><td>'+email+'</td><td>'+phone+'</td><td>'+permissions+'</td><td>'+map+'</td><td>'+exitMap+'</td><td>'+Number(u.today_success_downloads||0).toLocaleString()+'</td><td>'+renderDownloadEvents(u.download_events)+'</td></tr>';
- }).join("")||'<tr><td colspan="9">No registered submissions yet</td></tr>';
+  const loc=coords?link("https://www.google.com/maps?q="+encodeURIComponent(u.location_latitude+","+u.location_longitude),"Open shared location"):"Not shared";
+  return '<article class="record-card"><div class="record-meta"><span>'+esc(time(u.last_seen_at))+'</span><span>'+(u.active_now?"Active now":"Inactive")+'</span></div><h3>'+esc(u.nickname)+'</h3><p><strong>Email:</strong> '+email+'</p><p><strong>WhatsApp:</strong> '+phone+'</p><p><strong>Permissions:</strong> '+[u.allow_email?"Email allowed":"Email off",u.allow_whatsapp?"WhatsApp allowed":"WhatsApp off",u.share_activity?"Activity shared":"Activity off"].map(esc).join(" · ")+'</p><p><strong>Location:</strong> '+loc+'</p><p><strong>Successful downloads today:</strong> '+Number(u.today_success_downloads||0).toLocaleString()+'</p><details><summary>Download activity ('+(u.download_events||[]).length+')</summary>'+renderDownloadEvents(u.download_events)+'</details></article>';
+ }).join("")||'<p class="muted">No registered submissions yet.</p>';
 }
 function renderUnregisteredUsers(users){
- $("unregistered-users").innerHTML=(users||[]).map(function(u){
-  const active=u.active_now?'<strong style="color:var(--lime)">Active now</strong>':'<span class="muted">Inactive</span>';
+ $("unregistered-users").innerHTML=(users||[]).map(u=>{
   const location=[u.city,u.country_code].filter(Boolean).join(", ");
-  const exitCoords=u.exit_location_latitude!==null&&u.exit_location_longitude!==null&&Number.isFinite(Number(u.exit_location_latitude))&&Number.isFinite(Number(u.exit_location_longitude));
-  const map=exitCoords?link("https://www.google.com/maps?q="+encodeURIComponent(u.exit_location_latitude+","+u.exit_location_longitude),"Open last location at app exit")+"<br><small>Captured "+esc(time(u.exit_location_captured_at||u.exit_location_at))+"</small>":(location?link("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(location),"Open approximate map"):"Not available");
-  return '<tr><td>'+active+'<br><small>'+esc(time(u.last_seen_at))+'</small></td><td>Anonymous · '+esc(u.session_label)+'</td><td>'+map+'</td><td>'+Number(u.today_success_downloads||0).toLocaleString()+'</td><td>'+renderDownloadEvents(u.download_events)+'</td></tr>';
- }).join("")||'<tr><td colspan="5">No anonymous sessions yet</td></tr>';
+  const coords=u.exit_location_latitude!==null&&u.exit_location_longitude!==null&&Number.isFinite(Number(u.exit_location_latitude))&&Number.isFinite(Number(u.exit_location_longitude));
+  const map=coords?link("https://www.google.com/maps?q="+encodeURIComponent(u.exit_location_latitude+","+u.exit_location_longitude),"Open shared exit location"):(location?link("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(location),"Open approximate map"):"Not available");
+  return '<article class="record-card"><div class="record-meta"><span>'+esc(time(u.last_seen_at))+'</span><span>'+(u.active_now?"Active now":"Inactive")+'</span></div><h3>Anonymous · '+esc(u.session_label)+'</h3><p><strong>Approximate location:</strong> '+map+'</p><p><strong>Successful downloads today:</strong> '+Number(u.today_success_downloads||0).toLocaleString()+'</p><details><summary>Download activity ('+(u.download_events||[]).length+')</summary>'+renderDownloadEvents(u.download_events)+'</details></article>';
+ }).join("")||'<p class="muted">No anonymous sessions yet.</p>';
 }
 async function load(){
  $("status").textContent="Loading private analytics…";
@@ -82,10 +77,10 @@ async function load(){
   $("updated").textContent="Updated "+new Date(d.generated_at).toLocaleTimeString();
   const days=d.daily||[],max=Math.max(1,...days.map(x=>Number(x.page_views||0)));
   $("chart").innerHTML=days.map(x=>'<div class="bar" title="'+esc(x.date)+': '+Number(x.page_views||0)+' views" style="height:'+Math.max(4,Number(x.page_views||0)/max*145)+'px"><span>'+esc(x.date.slice(5))+'</span></div>').join("");
-  $("platforms").innerHTML=(d.platforms||[]).map(x=>'<tr><td>'+esc(x.platform)+'</td><td>'+Number(x.visitors).toLocaleString()+'</td></tr>').join("")||'<tr><td colspan="2">No data yet</td></tr>';
-  $("countries").innerHTML=(d.countries||[]).map(x=>{const q=[x.city,x.country_code].filter(Boolean).join(", "),url="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);return '<tr><td>'+esc(x.country_code)+'</td><td>'+esc(x.city||"—")+'</td><td>'+Number(x.visitors).toLocaleString()+'</td><td>'+(q?link(url,"Open map"):"—")+'</td></tr>';}).join("")||'<tr><td colspan="4">No location data yet</td></tr>';
-  $("events").innerHTML=(d.events||[]).map(x=>'<tr><td>'+esc(time(x.created_at))+'</td><td>'+esc(x.event_type)+'</td><td>'+esc(x.platform)+'</td><td>'+esc([x.city,x.country_code].filter(Boolean).join(", "))+'</td><td>'+esc([x.source_host,x.referrer_host,x.page_path,x.app_version,x.file_type].filter(Boolean).join(" · "))+'</td></tr>').join("")||'<tr><td colspan="5">No events yet</td></tr>';
-  $("errors").innerHTML=(d.errors||[]).map(x=>'<tr><td>'+esc(time(x.created_at))+'</td><td>'+esc(x.platform)+'</td><td>'+esc([x.error_code,x.error_message,x.download_title,x.download_quality,x.download_file_name,bytes(x.download_file_size_bytes),x.source_host,x.app_version,x.file_type].filter(Boolean).join(" · ")||"Download failed")+'</td><td>'+esc([x.city,x.country_code].filter(Boolean).join(", "))+'</td></tr>').join("")||'<tr><td colspan="4">No reported failures yet</td></tr>';
+  $("platforms").innerHTML=(d.platforms||[]).map(x=>'<article class="record-card"><h3>'+esc(x.platform)+'</h3><p><strong>Sessions:</strong> '+Number(x.visitors).toLocaleString()+'</p></article>').join("")||'<p class="muted">No platform data yet.</p>';
+  $("countries").innerHTML=(d.countries||[]).map(x=>{const q=[x.city,x.country_code].filter(Boolean).join(", "),url="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);return '<article class="record-card"><h3>'+esc(x.country_code)+'</h3><p>'+esc(x.city||"City unavailable")+'</p><p><strong>Sessions:</strong> '+Number(x.visitors).toLocaleString()+'</p>'+(q?link(url,"Open approximate map"):"")+"</article>";}).join("")||'<p class="muted">No location data yet.</p>';
+  $("events").innerHTML=(d.events||[]).map(x=>'<article class="record-card"><div class="record-meta"><span>'+esc(time(x.created_at))+'</span><span>'+esc(x.platform)+'</span></div><h3>'+esc(x.event_type)+'</h3><p>'+esc([x.city,x.country_code].filter(Boolean).join(", ")||"Location unavailable")+"</p><p>"+esc([x.source_host,x.referrer_host,x.page_path,x.app_version,x.file_type].filter(Boolean).join(" · "))+"</p></article>").join("")||'<p class="muted">No events yet.</p>';
+  $("errors").innerHTML=(d.errors||[]).map(x=>'<article class="record-card"><div class="record-meta"><span>'+esc(time(x.created_at))+'</span><span>'+esc(x.platform)+'</span></div><h3>'+esc(x.error_code||"Download failed")+"</h3><p>"+esc([x.error_message,x.download_title,x.download_quality,x.download_file_name,bytes(x.download_file_size_bytes),x.source_host,x.app_version,x.file_type].filter(Boolean).join(" · ")||"No extra details")+"</p><p>"+esc([x.city,x.country_code].filter(Boolean).join(", ")||"Location unavailable")+"</p></article>").join("")||'<p class="muted">No reported failures yet.</p>';
   latestFeedbacks=feedbacks;
   renderFeedbacks();
   $("status").textContent="Connected. Dashboard refreshes every 30 seconds.";
